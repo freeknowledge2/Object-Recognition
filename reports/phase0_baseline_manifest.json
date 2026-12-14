@@ -1,0 +1,22 @@
+{
+ "phase": 0,
+ "recorded": "2026-12-14",
+ "source_commit": "3a1b38dc7d9c84e013ee537510381da96cd34a1e",
+ "original_weights": {"path": "best_model_STL10.pt", "preserved_copy": "checkpoints/baseline_original.pt",
+   "sha256": "f49f430482d09bf778a3bac05e8bc5106ab8e145213abd860add4b08aa76db21", "bytes": 296798132,
+   "contents": ["epoch=100", "model (334 tensors, 24.69M params)", "optimizer (AdamW)", "test_acc=91.9625", "train_acc=99.88", "history (100 epochs)"]},
+ "model_config": {"class": "SmartModel", "backbone": "torchvision resnet50 (ImageNet pretrained at training time)",
+   "head": "Dropout(0.4)-Linear(2048,512)-ReLU-BN1d-Dropout(0.3)-Linear(512,256)-ReLU-BN1d-Dropout(0.2)-Linear(256,10)"},
+ "class_mapping": {"0": "airplane", "1": "bird", "2": "car", "3": "cat", "4": "deer", "5": "dog", "6": "horse", "7": "monkey", "8": "ship", "9": "truck"},
+ "preprocessing": {"resize": [96, 96], "mode": "squash (aspect ratio not preserved)", "mean": [0.4467, 0.4398, 0.4066], "std": [0.2603, 0.2566, 0.2713]},
+ "training_as_documented": {"optimizer": "AdamW lr=3e-4 wd=0.01", "scheduler": "CosineAnnealingLR T_max=100 eta_min=1e-6",
+   "loss": "CE label_smoothing=0.1", "batch": 64, "epochs": 100, "selection": "best TEST accuracy (no validation split)",
+   "augmentation": "RandomCrop(96,pad=12), HFlip, Rotation(15), ColorJitter(.3,.3,.3,.1), RandomGrayscale(.1)",
+   "training_code": "NOT in repository (colab_training.py missing)"},
+ "library_versions_used_for_reproduction": {"python": "3.13", "torch": "2.15.0", "torchvision": "0.29.2", "numpy": "2.5.5", "pillow": "13.0.0", "scikit-learn": "1.10.0"},
+ "audit_results": {"report": "reports/MODEL_AUDIT_REPORT.md", "stl10_test_acc": 0.919625, "stl10_test_ci95": [0.9137, 0.9256],
+   "cifar10_9class_acc": 0.3317, "imagewoof_dog_recall": 0.6391, "caltech_inclass_acc": 0.8226, "ood_caltech_auroc_msp": 0.672,
+   "noise_to_cat_rate": 1.0, "cpu_latency_bs1_ms": 21.3},
+ "reproduction": "python -m evaluation.reproduce_baseline --data <stl10> -> reports/baseline_original_test.json (0.919625, identical)",
+ "caveat": "This number is optimistic by construction (test used for checkpoint selection); compare new models against it only via evaluation/final_test.py."
+}

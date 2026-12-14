@@ -1,0 +1,10 @@
+# Experiment E — FixMatch on the 100k STL-10 unlabeled images. `base` and `model.init_from` are set to
+# the supervised winner once Experiments A–D are finished. The official test set is never used.
+base: resnet50.yaml
+experiment: E_fixmatch
+ssl: {mu: 3, threshold: 0.95, lambda_u: 1.0, T: 1.0}
+train:
+  epochs: 40
+  steps_per_epoch: 300
+  freeze_epochs: 0
+  warmup_epochs: 1
