@@ -36,6 +36,11 @@ pytest -q tests
 | A_resnet50_96 | resnet50.yaml | 5a90148 | 0.968 [0.950–0.982] | 0.968 | 0.087 (0.020 @T) | 0.846 | new pipeline at same resolution: +5.6 pp val, robustness +17 pp |
 | B_resnet50_160 | resnet50.yaml data.img_size=160 | 5a90148 | 0.988 [0.976–0.996] | 0.988 | 0.099 (0.013 @T) | **0.878** | best robustness; chosen resolution |
 | B_resnet50_224 | resnet50.yaml data.img_size=224 | 5a90148 | 0.992 [0.984–0.998] | 0.992 | 0.101 (0.010 @T) | 0.842 | ≈160 on accuracy (CI overlap), worse low-res/noise, 1.7× slower |
+| C_convnext_tiny_160 | convnext.yaml data.img_size=160 | b3a8b18 | **0.992** [0.982–0.998] | 0.992 | 0.099 (0.009 @T) | **0.931** | winner: +5.3 pp robustness vs ResNet-50@160, best OOD (MSP 0.993 / Maha 0.998) |
+| C_effnetv2s_160 | efficientnet.yaml data.img_size=160 | b3a8b18 | 0.990 [0.980–0.998] | 0.990 | 0.101 (0.009 @T) | 0.906 | 3× slower bs1 latency (19 ms) |
+| C_resnet50_mlphead_160 | resnet50.yaml img 160, model.head=mlp | b3a8b18 | 0.986 [0.974–0.996] | 0.986 | 0.107 (0.011 @T) | 0.870 | improved head brings nothing over linear head |
+| C_resnet50_nofreeze_160 | resnet50.yaml img 160, freeze_epochs=0 | b3a8b18 | 0.988 [0.976–0.996] | 0.988 | 0.105 (0.009 @T) | n/a | head warm-up (freeze) makes no measurable difference |
+| C_resnet50_scratch_160 | pretrained=false | b3a8b18 | — | — | — | — | crashed (YAML "1e-3" parsed as string; fixed), rerun in D batch |
 
 ### Findings after Experiments A/B (validation only)
 - Val accuracy saturates (≥98.8% at 160/224 on 500 images): accuracy can no longer separate candidates; robustness, calibration

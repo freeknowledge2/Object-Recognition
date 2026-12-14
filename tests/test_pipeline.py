@@ -53,3 +53,9 @@ def test_temperature_and_ood_metrics():
 @pytest.mark.skipif(not DATA, reason="set STL10_DIR to run data-integrity tests")
 def test_data_hashes():
     h = stl10.verify(DATA); assert h["train_X.bin"] == stl10.SHA256["train_X.bin"]
+
+
+def test_config_override_scientific_notation(tmp_path):
+    from training.train import load_config
+    c = load_config("configs/resnet50.yaml", ["train.optim.lr_backbone=1e-3", "data.img_size=160", "model.head=mlp"])
+    assert c["train"]["optim"]["lr_backbone"] == 1e-3 and c["data"]["img_size"] == 160 and c["model"]["head"] == "mlp"

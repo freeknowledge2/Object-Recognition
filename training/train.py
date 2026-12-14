@@ -31,7 +31,11 @@ def load_config(path, overrides=()):
     for o in overrides:          # key.sub=value
         k, v = o.split("=", 1); d = cfg; ks = k.split(".")
         for kk in ks[:-1]: d = d.setdefault(kk, {})
-        d[ks[-1]] = yaml.safe_load(v)
+        val = yaml.safe_load(v)
+        if isinstance(val, str):          # YAML 1.1 reads "1e-3" as a string
+            try: val = float(val)
+            except ValueError: pass
+        d[ks[-1]] = val
     return cfg
 
 
