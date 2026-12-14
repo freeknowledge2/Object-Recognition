@@ -1,12 +1,13 @@
-"""Build and push a Kaggle script kernel that clones this repo at an exact commit, downloads STL-10,
-runs the given shell commands on 2x T4, and leaves results in /kaggle/working/out.
+"""Build and push a private Kaggle script kernel that unpacks this repo at an exact commit (embedded as a
+base64 `git archive` bundle, so nothing has to be pushed anywhere), runs the given shell commands on
+2x T4, and leaves results in /kaggle/working/out.
 
   python kaggle/job.py --name a-resnet50 --commit <sha> --cmd "python -m training.train_ddp --config configs/resnet50.yaml --data /kaggle/temp/stl10 --out /kaggle/working/out/A"
 
 Requires the Kaggle CLI and a token in ~/.kaggle/access_token. Nothing secret is written to the kernel.
 Fetch results:  kaggle kernels status <user>/<slug>;  kaggle kernels output <user>/<slug> -p <dir>
 """
-import argparse, json, subprocess, tempfile, textwrap
+import argparse, base64, json, subprocess, tempfile
 from pathlib import Path
 
 REPO = "https://github.com/freeknowledge2/Object-Recognition.git"
@@ -18,8 +19,13 @@ def sh(c):
     if r.returncode: sys.exit(r.returncode)
 os.environ["GIT_LFS_SKIP_SMUDGE"] = "1"
 sh("nvidia-smi")
-sh("git clone --quiet --filter=blob:none {repo} /kaggle/temp/repo && cd /kaggle/temp/repo && git checkout --quiet {commit}")
+import base64, io, tarfile
+BUNDLE = "{bundle}"
+os.makedirs("/kaggle/temp/repo", exist_ok=True)
+tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE)), mode="r:gz").extractall("/kaggle/temp/repo", filter="data")
+os.environ["GIT_COMMIT"] = "{commit}"
 os.chdir("/kaggle/temp/repo"); os.makedirs("/kaggle/working/out", exist_ok=True)
+open("/kaggle/working/out/code_commit.txt", "w").write("{commit}\\n")
 sh("pip install -q pyyaml >/dev/null 2>&1 || true")
 sh("python -c 'import torch,torchvision;print(torch.__version__,torchvision.__version__,torch.cuda.device_count())' | tee /kaggle/working/out/versions.txt")
 sh("pip freeze > /kaggle/working/out/pip_freeze.txt")
@@ -35,13 +41,16 @@ def main():
     a = ap.parse_args()
     slug = f"or-{a.name}"
     d = Path(tempfile.mkdtemp(prefix="kjob_")); cmds = "\n".join(f"sh({c!r})" for c in a.cmd)
-    (d / "run.py").write_text(TEMPLATE.format(repo=REPO, commit=a.commit, commands=cmds))
+    root = Path(__file__).resolve().parents[1]
+    tgz = subprocess.check_output(["git", "archive", "--format=tar.gz", a.commit, "--", ".", ":(exclude)*.pt"], cwd=root)
+    bundle = base64.b64encode(tgz).decode()
+    (d / "run.py").write_text(TEMPLATE.format(repo=REPO, commit=a.commit, commands=cmds, bundle=bundle))
     meta = {"id": f"{a.user}/{slug}", "title": slug, "code_file": "run.py", "language": "python", "kernel_type": "script",
             "is_private": True, "enable_gpu": not a.cpu, "enable_internet": True, "dataset_sources": [], "competition_sources": [],
             "kernel_sources": []}
     if not a.cpu: meta["machine_shape"] = "NvidiaTeslaT4"
     (d / "kernel-metadata.json").write_text(json.dumps(meta, indent=1))
-    print(d); print((d / "run.py").read_text())
+    print(d, f"bundle {len(tgz)/1024:.0f} KiB")
     if not a.dry:
         args = ["kaggle", "kernels", "push", "-p", str(d)] + ([] if a.cpu else ["--accelerator", "NvidiaTeslaT4"])
         subprocess.check_call(args)
