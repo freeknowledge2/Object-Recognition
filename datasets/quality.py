@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--out", default=str(stl10.REPO_ROOT / "reports"))
     a = ap.parse_args()
     rep = {"generated": datetime.datetime.utcnow().isoformat() + "Z", "near_dup_threshold": NEAR_DUP_COS}
+    stl10.download(a.data, unlabeled=a.unlabeled)
     rep["sha256"] = stl10.verify(a.data)
     X, y = stl10.load_raw(a.data, "train")
     rep["labelled"] = {"n": int(len(y)), "shape": list(X.shape[1:]),
