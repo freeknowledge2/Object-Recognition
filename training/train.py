@@ -32,6 +32,8 @@ def load_config(path, overrides=()):
         k, v = o.split("=", 1); d = cfg; ks = k.split(".")
         for kk in ks[:-1]: d = d.setdefault(kk, {})
         val = yaml.safe_load(v)
+        if isinstance(val, dict) and any(x is None and ":" in str(k) for k, x in val.items()):
+            raise ValueError(f"override {o!r}: write flow mappings with spaces, e.g. {{n: 2, m: 9}}")
         if isinstance(val, str):          # YAML 1.1 reads "1e-3" as a string
             try: val = float(val)
             except ValueError: pass
