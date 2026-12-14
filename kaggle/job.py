@@ -18,7 +18,7 @@ def sh(c):
     print(f"[exit {{r.returncode}} after {{time.time()-t:.0f}}s]", flush=True)
     if r.returncode: sys.exit(r.returncode)
 os.environ["GIT_LFS_SKIP_SMUDGE"] = "1"
-sh("nvidia-smi")
+sh("nvidia-smi || true")
 import base64, io, tarfile
 BUNDLE = "{bundle}"
 os.makedirs("/kaggle/temp/repo", exist_ok=True)
