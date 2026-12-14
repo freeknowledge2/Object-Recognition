@@ -32,3 +32,16 @@ pytest -q tests
 ## Registry
 | ID | Config / overrides | Commit | Val acc | Val macro-F1 | Val ECE | Robust (mean corrupted) | Notes |
 |---|---|---|---|---|---|---|---|
+| A0_legacy_recipe_96 | baseline.yaml (original recipe, val-selected) | bbb28e3+5a90148 | 0.912 [0.886–0.934] | 0.911 | 0.060 (0.037 @T) | 0.680 | consistent with original test 0.920 → val split is a sane proxy |
+| A_resnet50_96 | resnet50.yaml | 5a90148 | 0.968 [0.950–0.982] | 0.968 | 0.087 (0.020 @T) | 0.846 | new pipeline at same resolution: +5.6 pp val, robustness +17 pp |
+| B_resnet50_160 | resnet50.yaml data.img_size=160 | 5a90148 | 0.988 [0.976–0.996] | 0.988 | 0.099 (0.013 @T) | **0.878** | best robustness; chosen resolution |
+| B_resnet50_224 | resnet50.yaml data.img_size=224 | 5a90148 | 0.992 [0.984–0.998] | 0.992 | 0.101 (0.010 @T) | 0.842 | ≈160 on accuracy (CI overlap), worse low-res/noise, 1.7× slower |
+
+### Findings after Experiments A/B (validation only)
+- Val accuracy saturates (≥98.8% at 160/224 on 500 images): accuracy can no longer separate candidates; robustness, calibration
+  and OOD are the deciding metrics from here on. Caveat: STL-10 images originate from ImageNet, so ImageNet-pretrained
+  backbones may have seen them — absolute numbers can be optimistic; relative comparisons remain valid.
+- Mahalanobis on penultimate features: Caltech OOD_VAL AUROC 0.996 (A/B) vs MSP 0.96–0.99; legacy recipe only 0.69 (MSP).
+- Models are under-confident before scaling (T ≈ 0.46–0.64 < 1, label smoothing); temperature scaling cuts ECE to 0.01–0.02.
+- 2× T4 vs 1× T4 (ResNet-50@96, 3 epochs): 925 vs 848 img/s (+9%). Training is CPU-bound (4 vCPU PIL augmentation), not GPU-bound
+  (GPU-only benchmark: 2351 img/s). Further speed-ups need GPU-side augmentation / pre-resized tensors.

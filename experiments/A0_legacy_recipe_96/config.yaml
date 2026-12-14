@@ -1,0 +1,38 @@
+aug:
+  legacy: true
+data:
+  eval_mode: squash
+  img_size: 96
+  mean:
+  - 0.4467
+  - 0.4398
+  - 0.4066
+  norm: stl10
+  std:
+  - 0.2603
+  - 0.2566
+  - 0.2713
+experiment: baseline_legacy
+model:
+  arch: resnet50
+  head: legacy
+  pretrained: true
+  weights: IMAGENET1K_V1
+seed: 42
+train:
+  amp: true
+  batch_per_gpu: 32
+  early_stop_patience: 0
+  epochs: 100
+  freeze_epochs: 0
+  grad_clip: 1.0
+  label_smoothing: 0.1
+  min_lr_ratio: 0.00333
+  optim:
+    lr_backbone: 0.0003
+    lr_head: 0.0003
+    weight_decay: 0.01
+  select_metric: accuracy
+  sync_bn: true
+  warmup_epochs: 0
+  workers: 4
