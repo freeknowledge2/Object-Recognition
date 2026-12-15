@@ -12,7 +12,9 @@ The original code and weights (`gui_classifier.py`, `predict_simple.py`, `best_m
 3. **External sets** (CIFAR-10, Imagewoof, Caltech in-class, Caltech OOD_TEST half) are evaluated only in Phase 7.
    Caltech OOD_VAL half + synthetic images are the only OOD data used to choose the abstention threshold.
 4. Every run = one config + overrides + seed + commit, stored in `experiments/<id>/` (config.yaml, history.csv,
-   best_summary.json, val_report.json, data_sha256.json, versions.txt, pip_freeze.txt). Checkpoints stay on Kaggle outputs.
+   best_summary.json, val_report.json, data_sha256.json). Library versions are recorded per experiment batch in
+   `experiments/kaggle_versions_exp_*.txt` (full `pip freeze` of the Kaggle image: `experiments/hw_benchmark/out/`).
+   Checkpoints stay on Kaggle outputs.
 5. Selection metric: validation accuracy (500 images, 95% CI ≈ ±2.4 pp). Differences below ~2 pp between
    candidates are treated as ties and decided by robustness / calibration / cost, not by accuracy alone.
 6. A change counts as an improvement only if it does not worsen validation robustness or calibration.
@@ -52,7 +54,6 @@ pytest -q tests
 | F_degr_mixup_s42 / s1 / s2 | convnext_degrade.yaml + aug.mixup=0.2 | 36cd429 | 0.992 / 0.992 / 0.994 | same | **0.043 / 0.056 / 0.038** | 0.938 / 0.942 / 0.945 | best raw calibration; MSP OOD unchanged |
 | F_degr_cutmix_s42 / s1 / s2 | convnext_degrade.yaml + aug.cutmix=1.0 | 36cd429 | 0.994 / 0.994 / 0.992 | same | 0.076 / 0.061 / 0.066 | **0.949 / 0.947 / 0.949** | most robust (all 3 seeds above every other group) but Caltech MSP AUROC 0.985–0.988 (base 0.983–0.994), MSP FPR95 4.0% vs 2.4–3.0% |
 | F_degr_mixup_erasing_s42 | + aug.mixup=0.2 aug.random_erasing=0.25 | 36cd429 | 0.994 | 0.994 | 0.041 (0.007 @T) | 0.947 | single seed: robustness ≈ cutmix, calibration ≈ mixup, occlusion 0.921 (best); seeds 1/2 in Exp G |
-
 | E_fixmatch_convnext | configs/fixmatch_convnext.yaml (D5 recipe + FixMatch on 100k unlabelled, ssl.T 0.5, thr 0.95, 20×300 steps, bs 32/GPU) | 36cd429 | 0.992 | 0.992 | 0.061 (0.004 @T) | 0.944 | **rejected**: Caltech OOD_VAL MSP AUROC 0.898 / FPR95 13.9% (D5 seeds 0.990–0.991 / 2.3–3.4%), energy 0.857; Mahalanobis unchanged 0.999. Mask rate 0.88–0.99 |
 | F_degr_mixup_erasing_s1 / s2 | + aug.mixup=0.2 aug.random_erasing=0.25 | 24fa016 | 0.990 / 0.994 | same | 0.054 / 0.044 | 0.941 / 0.945 | confirms s42 |
 | G_degr_cutmix_erasing_s42 / s1 / s2 | + aug.cutmix=1.0 aug.random_erasing=0.25 | 24fa016 | 0.994 / 0.992 / 0.992 | same | 0.070 / 0.069 / 0.059 | 0.950 / 0.943 / 0.946 | MSP FPR95 4.9–6.6%: rejected |
