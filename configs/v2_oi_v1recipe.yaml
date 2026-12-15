@@ -1,0 +1,13 @@
+# Dataset v2, experiment N0 — "data only": the frozen v1 recipe (ConvNeXt-T@160 + degradations + MixUp 0.2 +
+# RandomErasing 0.25, same LRs) trained on STL-10 train (4500) + Open Images crops instead of STL-10 train alone.
+# Only the dataset and the schedule length change, so the difference to v1 is the effect of the data.
+base: convnext_degrade.yaml
+experiment: N0_oi_v1recipe
+data: {img_size: 160, openimages: true}
+aug: {mixup: 0.2, random_erasing: 0.25}
+train:
+  epochs: 12                 # ~91k images/epoch = ~20x the v1 epoch; 12 epochs ~ 6x more optimizer steps than v1
+  warmup_epochs: 1
+  freeze_epochs: 0.5
+  select_metric: mean_val_acc   # mean of STL-10 val accuracy and Open Images val balanced accuracy
+  early_stop_patience: 4

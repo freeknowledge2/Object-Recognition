@@ -3,15 +3,20 @@
   python -m training.train --config configs/resnet50.yaml --data /data/stl10 --out experiments/<id>
   torchrun --nproc_per_node=2 -m training.train --config ...       (see training/train_ddp.py)
 
-Model selection uses the 500-image validation split only. The official test set is never loaded here.
+Model selection uses the 500-image validation split only (plus, with `data.openimages: true`, the Open Images
+validation split). The official STL-10 test and the Open Images test are never loaded here.
+
+Dataset v2 (`data.openimages: true`, pass --oi <crops root>): training set = STL-10 train split (4500) + Open Images
+crops (datasets/openimages.py). Optional: class-rebalanced sampling (`sampling.balance_power`), weight EMA
+(`train.ema`), layer-wise LR decay (`train.optim.layer_decay`), stochastic depth (`model.drop_path`).
 """
 from __future__ import annotations
 import argparse, csv, datetime, json, math, os, random, time, copy
 from pathlib import Path
 import numpy as np, torch, torch.distributed as dist, yaml
-from torch.utils.data import DataLoader, DistributedSampler
+from torch.utils.data import DataLoader, DistributedSampler, ConcatDataset, Sampler
 from datasets import stl10
-from datasets.loaders import ArrayDataset
+from datasets.loaders import ArrayDataset, PathDataset
 from datasets.transforms import train_transform, eval_transform, strong_weak_pair
 from models.factory import build_model, IMAGENET_MEAN, IMAGENET_STD
 from training import checkpoint as ck
@@ -61,6 +66,22 @@ def lr_lambda(step, warmup, total, min_ratio):
     p = (step - warmup) / max(1, total - warmup); return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * p))
 
 
+class RebalancedSampler(Sampler):
+    """Samples `num_samples` indices with replacement, class probability proportional to n_c**power (power=1 natural,
+    0.5 square-root balancing, 0 fully balanced), optionally up-weighting the in-domain STL-10 images; sharded per rank."""
+    def __init__(self, labels, is_stl, power=0.5, stl_weight=1.0, num_samples=None, rank=0, world=1, seed=42):
+        labels = np.asarray(labels); counts = np.bincount(labels, minlength=10).astype(np.float64)
+        w = counts[labels] ** (power - 1.0); w = w * np.where(np.asarray(is_stl), stl_weight, 1.0)
+        self.w = torch.as_tensor(w / w.sum(), dtype=torch.double)
+        self.n = (num_samples or len(labels)) // world; self.rank, self.world, self.seed, self.epoch = rank, world, seed, 0
+    def set_epoch(self, e): self.epoch = e
+    def __len__(self): return self.n
+    def __iter__(self):
+        g = torch.Generator().manual_seed(self.seed + 1000 * self.epoch)
+        idx = torch.multinomial(self.w, self.n * self.world, replacement=True, generator=g)
+        return iter(idx[self.rank::self.world].tolist())
+
+
 def soft_ce(logits, target, smoothing):
     if target.ndim == 1:
         return torch.nn.functional.cross_entropy(logits, target, label_smoothing=smoothing)
@@ -71,6 +92,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True); ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--resume", default=None)
+    ap.add_argument("--oi", default=None, help="Open Images crops root (dataset v2)")
     ap.add_argument("--set", nargs="*", default=[], help="config overrides key.sub=value")
     ap.add_argument("--max-steps", type=int, default=0, help="debug: stop after N optimizer steps")
     a = ap.parse_args()
@@ -88,8 +110,23 @@ def main():
     Xtr, ytr = stl10.load_split(a.data, "train"); Xva, yva = stl10.load_split(a.data, "val")
     ttf = train_transform(size, mean, std, cfg.get("aug", {})); etf = eval_transform(size, mean, std, cfg["data"].get("eval_mode", "resize_crop"))
     tcfg = cfg["train"]; bs = tcfg["batch_per_gpu"]; nw = tcfg.get("workers", 4)
-    ds_tr = ArrayDataset(Xtr, ytr, ttf)
-    samp = DistributedSampler(ds_tr, world, rank, shuffle=True, seed=cfg.get("seed", 42), drop_last=True) if world > 1 else None
+    ds_tr = ArrayDataset(Xtr, ytr, ttf); dl_oiva = None
+    if cfg["data"].get("openimages"):
+        from datasets import openimages
+        assert a.oi, "--oi <Open Images crops root> required when data.openimages is true"
+        ptr, ptry = openimages.list_split(a.oi, "train"); pva, pvay = openimages.list_split(a.oi, "validation")
+        ds_tr = ConcatDataset([ds_tr, PathDataset(ptr, ptry, ttf)])
+        labels = np.concatenate([ytr, np.asarray(ptry)]); is_stl = np.r_[np.ones(len(ytr), bool), np.zeros(len(ptry), bool)]
+        dl_oiva = DataLoader(PathDataset(pva, pvay, etf), 128, num_workers=nw, pin_memory=True)
+        if main_proc: print(f"train: {len(ytr)} STL-10 + {len(ptry)} Open Images; OI val {len(pvay)}", flush=True)
+    else:
+        labels, is_stl = np.asarray(ytr), np.ones(len(ytr), bool)
+    sc = cfg.get("sampling")
+    if sc:
+        samp = RebalancedSampler(labels, is_stl, sc.get("balance_power", 1.0), sc.get("stl_weight", 1.0),
+                                 sc.get("samples_per_epoch"), rank, world, cfg.get("seed", 42))
+    else:
+        samp = DistributedSampler(ds_tr, world, rank, shuffle=True, seed=cfg.get("seed", 42), drop_last=True) if world > 1 else None
     dl_tr = DataLoader(ds_tr, bs, shuffle=samp is None, sampler=samp, num_workers=nw, pin_memory=True,
                        drop_last=True, persistent_workers=nw > 0)
     dl_va = DataLoader(ArrayDataset(Xva, yva, etf), 128, num_workers=nw, pin_memory=True)
@@ -110,7 +147,14 @@ def main():
     if world > 1:
         model = torch.nn.parallel.DistributedDataParallel(model, device_ids=[local] if dev.type == "cuda" else None)
     o = tcfg["optim"]
-    opt = torch.optim.AdamW(raw.param_groups(o["lr_backbone"], o["lr_head"], o["weight_decay"]), betas=(0.9, 0.999))
+    pg = raw.param_groups(o["lr_backbone"], o["lr_head"], o["weight_decay"], **({"layer_decay": o["layer_decay"]} if o.get("layer_decay") else {}))
+    opt = torch.optim.AdamW(pg, betas=(0.9, 0.999))
+    head_gi = [i for i, g in enumerate(opt.param_groups) if g.get("is_head", i >= 2)]
+    bb_groups = [g for i, g in enumerate(opt.param_groups) if i not in head_gi]
+    ema = None
+    if tcfg.get("ema"):
+        from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
+        ema = AveragedModel(raw, multi_avg_fn=get_ema_multi_avg_fn(tcfg["ema"]), use_buffers=True)
     epochs = tcfg["epochs"]; steps_ep = tcfg.get("steps_per_epoch") or len(dl_tr); total = epochs * steps_ep
     warm = int(tcfg.get("warmup_epochs", 3) * steps_ep); freeze_steps = int(tcfg.get("freeze_epochs", 0) * steps_ep)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_lambda(s, warm, total, tcfg.get("min_lr_ratio", 0.01)))
@@ -128,6 +172,7 @@ def main():
     if resume:
         s = ck.load(resume, dev); raw.load_state_dict(s["model"]); opt.load_state_dict(s["optimizer"])
         sched.load_state_dict(s["scheduler"]); scaler.load_state_dict(s["scaler"]); ck.set_rng_state(s["rng"])
+        if ema is not None and "ema" in s: ema.load_state_dict(s["ema"])
         start_ep, gstep, best, hist = s["epoch"] + 1, s["global_step"], s["best"], s["history"]
         if main_proc: print(f"resumed from {resume} at epoch {start_ep}", flush=True)
     sel = tcfg.get("select_metric", "accuracy"); patience = tcfg.get("early_stop_patience", 0); bad = 0
@@ -171,36 +216,47 @@ def main():
                     logits = model(x); loss = soft_ce(logits, yt, smooth)
             opt.zero_grad(set_to_none=True); scaler.scale(loss).backward()
             if gstep < freeze_steps:   # head-only warm-up: drop backbone grads (AdamW skips params with grad=None)
-                for g in opt.param_groups[:2]:
+                for g in bb_groups:
                     for p in g["params"]: p.grad = None
             scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_(raw.parameters(), clip)
             scaler.step(opt); scaler.update(); sched.step(); gstep += 1
+            if ema is not None:
+                if gstep <= freeze_steps: ema.module.load_state_dict(raw.state_dict())   # start averaging after head warm-up
+                else: ema.update_parameters(raw)
             tl += loss.item() * len(x); tc += (logits.argmax(1) == y).sum().item(); tn += len(x)
             if gstep == freeze_steps and main_proc: print(f"backbone unfrozen at step {gstep}", flush=True)
             if a.max_steps and gstep >= a.max_steps: break
         ep_time = time.time() - t0
         stats = torch.tensor([tl, tc, tn], device=dev, dtype=torch.float64)
         if world > 1: dist.all_reduce(stats)
-        row = {"epoch": ep, "lr_head": opt.param_groups[2]["lr"], "lr_backbone": opt.param_groups[0]["lr"],
+        row = {"epoch": ep, "lr_head": opt.param_groups[head_gi[0]]["lr"], "lr_backbone": bb_groups[-1]["lr"],
                "train_loss": float(stats[0] / stats[2]), "train_acc": float(stats[1] / stats[2]),
                "epoch_s": ep_time, "img_per_s": float(stats[2] / ep_time),
                "max_mem_MB": torch.cuda.max_memory_allocated(dev) / 2**20 if dev.type == "cuda" else 0}
         if ssl: row["ssl_mask_rate"] = float(mask.mean())
         if main_proc:
-            logits_v, yv = predict(raw, dl_va, dev, amp)
+            evm = ema.module if ema is not None else raw
+            logits_v, yv = predict(evm, dl_va, dev, amp)
             mv = metrics(softmax(logits_v), yv, n_boot=0)
             row.update({"val_acc": mv["accuracy"], "val_macro_f1": mv["macro_f1"], "val_nll": mv["nll"], "val_ece": mv["ece"]})
+            if dl_oiva is not None:
+                lo, yo = predict(evm, dl_oiva, dev, amp); mo = metrics(softmax(lo), yo, n_boot=0)
+                bal = float(np.mean([v["recall"] for v in mo["per_class"].values()]))
+                row.update({"oi_val_acc": mo["accuracy"], "oi_val_bal_acc": bal, "oi_val_nll": mo["nll"]})
             hist.append(row); print(json.dumps(row), flush=True)
-            score = {"accuracy": mv["accuracy"], "macro_f1": mv["macro_f1"], "neg_nll": -mv["nll"]}[sel]
+            score = {"accuracy": mv["accuracy"], "macro_f1": mv["macro_f1"], "neg_nll": -mv["nll"],
+                     "mean_val_acc": (mv["accuracy"] + row.get("oi_val_bal_acc", mv["accuracy"])) / 2}[sel]
             improved = score > best["metric"]
             if improved:
-                best = {"metric": score, "epoch": ep, "val": {k: v for k, v in mv.items() if k != "confusion"}}; bad = 0
+                best = {"metric": score, "epoch": ep, "val": {k: v for k, v in mv.items() if k != "confusion"},
+                        **({"oi_val": {k: row[k] for k in ("oi_val_acc", "oi_val_bal_acc", "oi_val_nll")}} if dl_oiva is not None else {})}; bad = 0
             else:
                 bad += 1
             kw = dict(model=raw, optimizer=opt, scheduler=sched, scaler=scaler, epoch=ep, global_step=gstep,
                       best=best, cfg=cfg, history=hist)
-            ck.save(out / "last.pt", **kw)
-            if improved: ck.save(out / "best.pt", **kw)
+            ck.save(out / "last.pt", **kw, extra={"ema": ema.state_dict()} if ema is not None else None)
+            if improved:   # with EMA the selected/exported weights are the EMA weights
+                ck.save(out / "best.pt", **{**kw, "model": evm})
             with open(out / "history.csv", "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(hist[-1].keys())); w.writeheader(); w.writerows(hist)
         stop = torch.tensor([int(main_proc and patience and bad >= patience)], device=dev)

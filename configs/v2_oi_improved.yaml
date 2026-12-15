@@ -1,0 +1,11 @@
+# Dataset v2, experiment N1 — improved fine-tuning method for the bigger dataset (ConvNeXt paper fine-tuning recipe,
+# Liu et al. 2022; LP-FT, Kumar et al. 2022): head warm-up then full fine-tune with layer-wise LR decay, stochastic
+# depth, weight EMA, square-root class-rebalanced sampling (deer/monkey have ~2k crops vs 12k for others) with the
+# in-domain STL-10 images up-weighted x3.
+base: v2_oi_v1recipe.yaml
+experiment: N1_oi_improved
+model: {drop_path: 0.1}
+sampling: {balance_power: 0.5, stl_weight: 3.0}
+train:
+  ema: 0.9995
+  optim: {lr_backbone: 2.0e-4, lr_head: 1.0e-3, weight_decay: 0.05, layer_decay: 0.7}
