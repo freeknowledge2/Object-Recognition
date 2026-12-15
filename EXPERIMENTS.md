@@ -54,6 +54,8 @@ pytest -q tests
 | F_degr_mixup_erasing_s42 | + aug.mixup=0.2 aug.random_erasing=0.25 | 36cd429 | 0.994 | 0.994 | 0.041 (0.007 @T) | 0.947 | single seed: robustness ≈ cutmix, calibration ≈ mixup, occlusion 0.921 (best); seeds 1/2 in Exp G |
 
 | E_fixmatch_convnext | configs/fixmatch_convnext.yaml (D5 recipe + FixMatch on 100k unlabelled, ssl.T 0.5, thr 0.95, 20×300 steps, bs 32/GPU) | 36cd429 | 0.992 | 0.992 | 0.061 (0.004 @T) | 0.944 | **rejected**: Caltech OOD_VAL MSP AUROC 0.898 / FPR95 13.9% (D5 seeds 0.990–0.991 / 2.3–3.4%), energy 0.857; Mahalanobis unchanged 0.999. Mask rate 0.88–0.99 |
+| F_degr_mixup_erasing_s1 / s2 | + aug.mixup=0.2 aug.random_erasing=0.25 | 24fa016 | 0.990 / 0.994 | same | 0.054 / 0.044 | 0.941 / 0.945 | confirms s42 |
+| G_degr_cutmix_erasing_s42 / s1 / s2 | + aug.cutmix=1.0 aug.random_erasing=0.25 | 24fa016 | 0.994 / 0.992 / 0.992 | same | 0.070 / 0.069 / 0.059 | 0.950 / 0.943 / 0.946 | MSP FPR95 4.9–6.6%: rejected |
 † launched with an unspaced flow-mapping override (`{n:2,m:9}`) that YAML read as null-valued keys; the effective
 values equal the code defaults shown here (the transform only checks that the mapping is non-empty). The saved
 config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overrides (commit 783a078).
@@ -103,3 +105,21 @@ config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overr
 - Gains it brings (robustness, calibration) are matched by supervised degr + CutMix/MixUp without the OOD cost, so SSL is
   not pursued further. An OOD-filtered variant (e.g. Mahalanobis-gated pseudo-labels, ssl.T 1.0) would be the next thing to try.
 - Cost: 781 s download + 3307 s training on 2× T4 (bs 32+192/GPU, 7.4 GB peak per GPU).
+
+### Experiment G and the frozen recipe (validation only, mean ± half-range over 3 seeds)
+| Recipe (ConvNeXt-Tiny@160 + degradations) | Robust | Occlusion | Raw ECE | ECE @T | Caltech MSP AUROC / FPR95 | Mahalanobis AUROC / FPR95 |
+|---|---|---|---|---|---|---|
+| + MixUp | 0.941±0.004 | 0.896±0.004 | 0.046±0.009 | 0.008 | 0.991 / 0.029 | 0.999 / 0.002 |
+| + CutMix | 0.948±0.001 | 0.910±0.005 | 0.068±0.007 | 0.008 | 0.986 / 0.040 | 0.999 / 0.002 |
+| **+ MixUp + RandomErasing** | 0.944±0.003 | **0.916±0.005** | **0.046±0.007** | 0.007 | **0.991** / 0.034 | 0.999 / 0.002 |
+| + CutMix + RandomErasing | 0.946±0.004 | 0.914±0.008 | 0.066±0.006 | 0.008 | 0.984 / 0.055 | 0.999 / 0.001 |
+
+**Decision (frozen before any test access):** recipe = ConvNeXt-Tiny@160, degradations + MixUp 0.2 + RandomErasing 0.25.
+- vs. the first ConvNeXt (C, 3 seeds): robustness 0.944 vs 0.931, occlusion 0.916 vs 0.899, raw ECE 0.046 vs 0.093, accuracy equal,
+  Mahalanobis OOD equal (0.999), MSP AUROC equal (0.991 vs 0.990). MSP FPR95 is ~1 pp higher (3.4% vs 2.4±0.7%); MSP is not
+  the deployed OOD score, and AUROC is unchanged.
+- CutMix recipes are slightly more robust but consistently worse on MSP OOD (FPR95 4–6.6%); rejected under the acceptance rule.
+- Checkpoint rule fixed in advance: seed 42 of the chosen recipe (F_degr_mixup_erasing_s42), not the best-looking seed.
+- Phase 6 (val + Caltech OOD_VAL only): temperature T = 0.567; abstention score = Mahalanobis (tied covariance on train
+  features), threshold = 95% coverage of in-distribution val images (−3689.76): val selective accuracy 99.6%,
+  Caltech OOD_VAL accepted 0.13%, synthetic OOD accepted 0.67%.

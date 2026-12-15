@@ -62,7 +62,9 @@ def evaluate_model(model, tf, dev, data, ext, T=1.0, maha=None, thr=None, score=
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--manifest", required=True); ap.add_argument("--data", required=True)
-    ap.add_argument("--ext", required=True); a = ap.parse_args()
+    ap.add_argument("--ext", required=True)
+    ap.add_argument("--out", default=None, help="also copy the report and the access log here (e.g. Kaggle /kaggle/working/out)")
+    a = ap.parse_args()
     man = json.loads(Path(a.manifest).read_text())
     done = [json.loads(l) for l in LOG.read_text().splitlines()] if LOG.exists() else []
     if any(d.get("manifest_id") == man["id"] and d.get("status") == "completed" for d in done):
@@ -89,6 +91,9 @@ def main():
     rep["original_model"] = evaluate_model(om, eval_transform(96, p["mean"], p["std"], "squash"), dev, a.data, a.ext)
     out = stl10.REPO_ROOT / "reports" / f"final_test_{man['id']}.json"; out.write_text(json.dumps(rep, indent=1))
     _log({"time": datetime.datetime.utcnow().isoformat() + "Z", "manifest_id": man["id"], "status": "completed", "report": str(out)})
+    if a.out:
+        import shutil; Path(a.out).mkdir(parents=True, exist_ok=True)
+        shutil.copy(out, a.out); shutil.copy(LOG, a.out)
     print("new:", rep["new_model"]["stl10_test"]["accuracy"], rep["new_model"]["stl10_test"]["accuracy_ci95"],
           "original:", rep["original_model"]["stl10_test"]["accuracy"])
 

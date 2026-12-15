@@ -1,0 +1,21 @@
+{
+ "id": "convnext_t160_degr_mixup_re_s42_v1",
+ "run_dir": "/kaggle/temp/frozen",
+ "source_run": "experiments/F_degr_mixup_erasing_s42",
+ "checkpoint_sha256": "eac2baa6ac04e8208a8f044f57664e2cd74e91512d6a8ce44b47a5fce6f2fd48",
+ "weights_only_sha256": "0838176204ff9fc2ffd3dd1d17ca82cfea1e30bbefe517804565863637b3aace",
+ "config": "configs/convnext_degrade.yaml + aug.mixup=0.2 aug.random_erasing=0.25 seed=42 (full config: experiments/F_degr_mixup_erasing_s42/config.yaml)",
+ "trained_at_commit": "36cd42916cdd7aaa09a4cc9a0677b1212eedfd54",
+ "temperature": 0.5668975214634141,
+ "ood_score": "mahalanobis",
+ "ood_threshold": -3689.7640035229915,
+ "threshold_rule": "95% coverage of in-distribution val images (Phase 6, val + Caltech OOD_VAL only)",
+ "selection_rule": "recipe chosen on 3-seed val means (EXPERIMENTS.md, Experiment G); checkpoint = seed 42, fixed in advance",
+ "val_summary": {
+  "accuracy": 0.994,
+  "macro_f1": 0.9939993999399942,
+  "ece_at_T": 0.007344927668571423,
+  "mean_corrupted_acc": 0.94696
+ },
+ "created": "2026-12-15T02:35:14.972829+00:00"
+}

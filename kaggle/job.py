@@ -38,6 +38,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--name", required=True); ap.add_argument("--commit", required=True)
     ap.add_argument("--cmd", action="append", required=True); ap.add_argument("--user", default="johnberret")
     ap.add_argument("--cpu", action="store_true"); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--dataset", action="append", default=[], help="private Kaggle dataset <user>/<slug>, mounted under /kaggle/input")
     a = ap.parse_args()
     slug = f"or-{a.name}"
     d = Path(tempfile.mkdtemp(prefix="kjob_")); cmds = "\n".join(f"sh({c!r})" for c in a.cmd)
@@ -46,7 +47,7 @@ def main():
     bundle = base64.b64encode(tgz).decode()
     (d / "run.py").write_text(TEMPLATE.format(repo=REPO, commit=a.commit, commands=cmds, bundle=bundle))
     meta = {"id": f"{a.user}/{slug}", "title": slug, "code_file": "run.py", "language": "python", "kernel_type": "script",
-            "is_private": True, "enable_gpu": not a.cpu, "enable_internet": True, "dataset_sources": [], "competition_sources": [],
+            "is_private": True, "enable_gpu": not a.cpu, "enable_internet": True, "dataset_sources": a.dataset, "competition_sources": [],
             "kernel_sources": []}
     if not a.cpu: meta["machine_shape"] = "NvidiaTeslaT4"
     (d / "kernel-metadata.json").write_text(json.dumps(meta, indent=1))
