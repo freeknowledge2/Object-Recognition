@@ -23,6 +23,11 @@ All numbers above are measured; sources are listed in [Results](#results), and t
 [Comparison figures](#comparison-figures). Read the
 [caveats](#limitations) before comparing them with other work.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/01_headline_accuracy-dark.png">
+  <img alt="Accuracy of v0 and v1 on STL-10 and three external datasets" src="reports/figures/01_headline_accuracy.png" width="100%">
+</picture>
+
 ---
 
 ## Contents
@@ -148,46 +153,50 @@ validation only) is in [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## Comparison figures
 
-Before (original v0, ResNet-50 @96) vs after (rebuilt v1, ConvNeXt-Tiny @160). Every chart is drawn from the measured
-result files listed above by [`reports/figures/make_comparison_figures.py`](reports/figures/make_comparison_figures.py);
-nothing is re-measured or estimated, and the sealed test set is not read again. Regenerate with
+Original model (v0) vs rebuilt model (v1). Every chart is drawn by
+[`reports/figures/make_comparison_figures.py`](reports/figures/make_comparison_figures.py) from the measured result files
+listed in [Results](#results); nothing is re-measured or estimated, and the sealed test set is not read again. Each chart
+exists in a light and a dark version and follows your GitHub theme. Regenerate with
 `python reports/figures/make_comparison_figures.py` (needs `matplotlib`).
 
-**Accuracy on STL-10 and on three external sets, with 95% bootstrap intervals**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/02_per_class-dark.png">
+  <img alt="Per-class recall and precision of v0 and v1" src="reports/figures/02_per_class.png" width="100%">
+</picture>
 
-![Headline accuracy](reports/figures/01_headline_accuracy.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/03_confusion_matrices-dark.png">
+  <img alt="Confusion matrices of v0 and v1, errors only" src="reports/figures/03_confusion_matrices.png" width="100%">
+</picture>
 
-**Per-class recall and precision.** The original model's weakest classes were dog, cat and monkey; v1 is above 97% recall
-on every class.
+The largest remaining v1 error is car → truck (16 images).
 
-![Per-class recall and precision](reports/figures/02_per_class.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/04_robustness_per_corruption-dark.png">
+  <img alt="Accuracy of v0 and v1 on 25 corrupted copies of the test set" src="reports/figures/04_robustness_per_corruption.png" width="100%">
+</picture>
 
-**Confusion matrices (errors only).** 643 → 90 misclassified test images; the cat/dog/monkey confusions of v0 mostly disappear.
-The largest remaining v1 error is car → truck (16).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/05_degradation_curves-dark.png">
+  <img alt="Accuracy as blur, low resolution, noise, occlusion, rotation and JPEG compression get stronger" src="reports/figures/05_degradation_curves.png" width="100%">
+</picture>
 
-![Confusion matrices](reports/figures/03_confusion_matrices.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/06_calibration_confidence-dark.png">
+  <img alt="Calibration metrics and confidence versus accuracy under corruption" src="reports/figures/06_calibration_confidence.png" width="100%">
+</picture>
 
-**Robustness to 25 corruptions** of the test images (noise, JPEG, blur, low resolution, occlusion, geometry, lighting).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/07_ood_detection-dark.png">
+  <img alt="Out-of-distribution detection, AUROC and FPR at 95% TPR" src="reports/figures/07_ood_detection.png" width="100%">
+</picture>
 
-![Robustness per corruption](reports/figures/04_robustness_per_corruption.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/08_training_curves-dark.png">
+  <img alt="Training curves of v0 and v1" src="reports/figures/08_training_curves.png" width="100%">
+</picture>
 
-**Degradation curves:** accuracy as each corruption gets stronger.
-
-![Degradation curves](reports/figures/05_degradation_curves.png)
-
-**Calibration.** Left: probability quality on the clean test set. Right: under corruption the original model keeps
-~80% confidence while its accuracy falls to 22–40%; v1 stays close to the diagonal except for upside-down images.
-
-![Calibration and confidence](reports/figures/06_calibration_confidence.png)
-
-**Out-of-distribution detection** (images of other categories, noise and textures).
-
-![OOD detection](reports/figures/07_ood_detection.png)
-
-**Training curves.** v0 was trained for 100 epochs and its checkpoint was chosen on the test set; v1 early-stops on a
-held-out validation split. v1's train accuracy is measured on MixUp/erased images and is not comparable with v0's.
-
-![Training curves](reports/figures/08_training_curves.png)
+v1's train accuracy is measured on MixUp / erased images, so it is lower by design.
 
 ## Reproducing the work
 
