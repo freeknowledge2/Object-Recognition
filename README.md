@@ -4,28 +4,36 @@ Image classifier for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) c
 (airplane, bird, car, cat, deer, dog, horse, monkey, ship, truck), with a reproducible training and evaluation
 pipeline, calibrated probabilities and an "unknown" (abstention) output for images that belong to none of the classes.
 
-The repository contains two models:
+The repository describes three models:
 
-| | Original model (v0) | Rebuilt model (v1) |
-|---|---|---|
-| Architecture | ResNet-50 + MLP head (`SmartModel`), 96×96 input | ConvNeXt-Tiny + linear head, 160×160 input |
-| STL-10 test accuracy (8000 images) | 91.96% [91.37–92.56] ¹ | **98.88%** [98.63–99.09] ² |
-| Mean accuracy on corrupted test images | 68.1% | **94.4%** |
-| CIFAR-10, 9 mapped classes | 33.2% | **91.2%** |
-| OOD detection, Caltech-101 (AUROC) | 0.695 (MSP) | **0.999** (Mahalanobis) |
-| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
+| | Original model (v0) | Release model (v1) | v2 (+ Open Images) |
+|---|---|---|---|
+| Architecture | ResNet-50 + MLP head (`SmartModel`), 96×96 input | ConvNeXt-Tiny + linear head, 160×160 input | same as v1 |
+| Training data | STL-10 train set | STL-10 train set (4,500 train + 500 val) | STL-10 + 83,549 Open Images V7 crops ³ |
+| STL-10 test accuracy (8000 images) | 91.96% [91.37–92.56] ¹ | 98.88% [98.62–99.09] ² | **98.95%** [98.74–99.17] ² |
+| Mean accuracy on corrupted test images | 68.1% | 94.4% | **94.7%** |
+| CIFAR-10, 9 mapped classes | 33.2% | 91.2% | **95.7%** |
+| Caltech-101, in-class images | 82.3% | 96.6% | **99.0%** |
+| Imagewoof dog breeds → "dog" | 63.9% | 95.7% | **97.4%** |
+| Open Images test crops, balanced ⁴ | 78.9% | 91.6% | **98.2%** |
+| OOD detection, Caltech-101 (AUROC) | 0.695 (MSP) | 0.999 (Mahalanobis) | **0.999** (Mahalanobis) |
+| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | not published yet |
 
 ¹ The original checkpoint was selected on the test set by its author, so this number is optimistic by construction.
-² Measured once, after the recipe, checkpoint, temperature and abstention threshold were frozen
-([`reports/frozen/`](reports/frozen/)). 95% bootstrap confidence intervals in brackets.
+² Measured once per model, after the recipe, checkpoint, temperature and abstention threshold were frozen
+([`reports/frozen/`](reports/frozen/)). All three columns come from one run that scored the three models with the same
+code on the same images ([`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](reports/final_test_v2_convnext_t160_oi_v2_s42.json)).
+95% bootstrap confidence intervals in brackets. On STL-10, v1 and v2 are tied: the intervals overlap (90 vs 84 errors).
+³ Crops that were near-duplicates of STL-10 test images were removed first; see the [v2 report](reports/v2/V2_REPORT.md).
+⁴ v2 was trained on other images from Open Images, so this row favours v2. CIFAR-10, Caltech-101 and Imagewoof are
+independent of all three training sets and are the fairer comparison.
 
-All numbers above are measured; sources are listed in [Results](#results), and the before/after charts are in
-[Comparison figures](#comparison-figures). Read the
-[caveats](#limitations) before comparing them with other work.
+All numbers above are measured; sources are listed in [Results](#results), and the charts are in
+[Comparison figures](#comparison-figures). Read the [caveats](#limitations) before comparing them with other work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/01_headline_accuracy-dark.png">
-  <img alt="Accuracy of v0 and v1 on STL-10 and three external datasets" src="reports/figures/01_headline_accuracy.png" width="100%">
+  <img alt="Accuracy of v0, v1 and v2 on STL-10 and four other test sets" src="reports/figures/01_headline_accuracy.png" width="100%">
 </picture>
 
 ---
@@ -86,6 +94,11 @@ pip install huggingface_hub
 huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 --local-dir convnext_t160_v1
 ```
 
+**v2 weights** are not published. The model is described in the [v2 report](reports/v2/V2_REPORT.md); its training
+code and release package are on the branch
+[`experiment/v2-openimages`](https://github.com/freeknowledge2/Object-Recognition/tree/experiment/v2-openimages).
+Publishing them needs a licence decision (Open Images images are CC BY 2.0 with per-image attribution).
+
 **Licence of the v1 weights:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), chosen
 by the maintainer because the training data and the pretrained backbone derive from ImageNet. See [Licence](#licence).
 
@@ -130,30 +143,37 @@ images are also rejected. See [`docs/API.md`](docs/API.md) for details.
 
 ## Results
 
-Official STL-10 test set (8000 images), both models evaluated on identical images by
+Official STL-10 test set (8000 images) and external sets, all three models evaluated on identical images in one run of
 [`evaluation/final_test.py`](evaluation/final_test.py):
 
-| Metric | v1 (ConvNeXt-Tiny @160) | v0 (ResNet-50 @96) |
-|---|---|---|
-| Accuracy [95% CI] | **98.88%** [98.63–99.09] | 91.96% [91.37–92.56] |
-| Macro-F1 | 0.989 | 0.920 |
-| Worst-class recall | cat 97.4% | dog 84.1% |
-| Mean accuracy, corrupted copies (blur, noise, occlusion, low resolution, geometry, lighting) | 94.4% | 68.1% |
-| CIFAR-10, 9 mapped classes, 9000 images | 91.2% | 33.2% |
-| Caltech-101 in-class images, 1528 | 96.6% | 82.3% |
-| Imagewoof dog breeds → "dog", 3929 | 95.7% | 63.9% |
-| ECE | 0.005 (temperature-scaled) | 0.064 (uncalibrated) |
+| Metric | v0 (ResNet-50 @96) | v1 (ConvNeXt-Tiny @160) | v2 (ConvNeXt-Tiny @160 + Open Images) |
+|---|---|---|---|
+| Accuracy [95% CI] | 91.96% [91.37–92.56] | 98.88% [98.62–99.09] | **98.95%** [98.74–99.17] |
+| Macro-F1 | 0.920 | 0.989 | **0.990** |
+| Errors out of 8000 | 643 | 90 | **84** |
+| Mean accuracy, corrupted copies (blur, noise, occlusion, low resolution, geometry, lighting) | 68.1% | 94.4% | **94.7%** |
+| CIFAR-10, 9 mapped classes, 9000 images | 33.2% | 91.2% | **95.7%** |
+| Caltech-101 in-class images, 1528 | 82.3% | 96.6% | **99.0%** |
+| Imagewoof dog breeds → "dog", 3929 | 63.9% | 95.7% | **97.4%** |
+| Open Images test crops, balanced accuracy, 4529 (favours v2) | 78.9% | 91.6% | **98.2%** |
+| ECE | 0.064 (uncalibrated) | 0.005 (temperature-scaled) | **0.004** (temperature-scaled) |
+| OOD, Caltech-101 AUROC: max-softmax / Mahalanobis | 0.695 / n/a | **0.995** / 0.999 | 0.983 / **0.999** |
+
+v2 does not beat v1 on the STL-10 test, which is saturated; its gain is on images that do not come from STL-10. One
+metric got worse: v2's max-softmax OOD score on Caltech (0.983 vs 0.995). The detector the release uses (Mahalanobis) is
+unchanged. Details, dataset construction and the leakage check are in the [v2 report](reports/v2/V2_REPORT.md).
 
 Per-class precision/recall, robustness by corruption type and OOD metrics:
 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). Primary sources:
 [`release/convnext_t160_v1/evaluation_report.md`](release/convnext_t160_v1/evaluation_report.md),
 [`reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json`](reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json),
-[`reports/baseline_original_test.json`](reports/baseline_original_test.json). The full experiment log (all candidates,
+[`reports/baseline_original_test.json`](reports/baseline_original_test.json),
+[`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](reports/final_test_v2_convnext_t160_oi_v2_s42.json). The full experiment log (all candidates,
 validation only) is in [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## Comparison figures
 
-Original model (v0) vs rebuilt model (v1). Every chart is drawn by
+Original model (v0), release model (v1) and v2. Every chart is drawn by
 [`reports/figures/make_comparison_figures.py`](reports/figures/make_comparison_figures.py) from the measured result files
 listed in [Results](#results); nothing is re-measured or estimated, and the sealed test set is not read again. Each chart
 exists in a light and a dark version and follows your GitHub theme. Regenerate with
@@ -169,7 +189,7 @@ exists in a light and a dark version and follows your GitHub theme. Regenerate w
   <img alt="Confusion matrices of v0 and v1, errors only" src="reports/figures/03_confusion_matrices.png" width="100%">
 </picture>
 
-The largest remaining v1 error is car → truck (16 images).
+The largest remaining error is car → truck for both v1 (16 images) and v2 (13 images).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/04_robustness_per_corruption-dark.png">
@@ -196,7 +216,7 @@ The largest remaining v1 error is car → truck (16 images).
   <img alt="Training curves of v0 and v1" src="reports/figures/08_training_curves.png" width="100%">
 </picture>
 
-v1's train accuracy is measured on MixUp / erased images, so it is lower by design.
+v1's and v2's train accuracy is measured on MixUp / erased images, so it is lower by design.
 
 ## Reproducing the work
 
@@ -257,13 +277,15 @@ say so in their skip reason:
 
 ## Limitations
 
-- STL-10 images come from ImageNet and both backbones are ImageNet-pretrained, so absolute accuracies may be optimistic.
-  The data QC found 22 test images that are near-duplicates of labelled training images. Comparisons between the two
+- STL-10 images come from ImageNet and all backbones are ImageNet-pretrained, so absolute accuracies may be optimistic.
+  The data QC found 22 test images that are near-duplicates of labelled training images. Comparisons between the
   models on identical images remain valid.
+- Open Images contains exact copies of some STL-10 test photos. They were removed from v2's training data with a loose
+  similarity threshold, but heavily re-cropped copies cannot be ruled out.
 - The v0 test number is optimistic: its checkpoint was chosen on the test set.
 - v1 abstains on about 5% of genuine STL-10 images at the frozen threshold; a different operating point needs a new
   threshold chosen on validation data.
-- v1 weak spots: vertical flips (82%), 50% occlusion (88%), JPEG quality 10 (89%).
+- v1 and v2 weak spots: vertical flips (82% / 83%), 50% occlusion (88% / 87%), JPEG quality 10 (89% / 90%).
 - Images outside the ten classes are rejected, not recognised.
 
 ## Licence
