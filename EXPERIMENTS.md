@@ -40,7 +40,18 @@ pytest -q tests
 | C_effnetv2s_160 | efficientnet.yaml data.img_size=160 | b3a8b18 | 0.990 [0.980–0.998] | 0.990 | 0.101 (0.009 @T) | 0.906 | 3× slower bs1 latency (19 ms) |
 | C_resnet50_mlphead_160 | resnet50.yaml img 160, model.head=mlp | b3a8b18 | 0.986 [0.974–0.996] | 0.986 | 0.107 (0.011 @T) | 0.870 | improved head brings nothing over linear head |
 | C_resnet50_nofreeze_160 | resnet50.yaml img 160, freeze_epochs=0 | b3a8b18 | 0.988 [0.976–0.996] | 0.988 | 0.105 (0.009 @T) | n/a | head warm-up (freeze) makes no measurable difference |
-| C_resnet50_scratch_160 | pretrained=false | b3a8b18 | — | — | — | — | crashed (YAML "1e-3" parsed as string; fixed), rerun in D batch |
+| C_resnet50_scratch_160 | resnet50.yaml img 160, pretrained=false, freeze 0, lr_backbone 1e-3, no early stop | eb3537a | 0.734 [0.696–0.770] | 0.732 | 0.068 (0.046 @T) | n/a | first attempt crashed (YAML "1e-3" as string, fixed). Transfer learning is essential: −25.8 pp vs pretrained; Caltech OOD MSP AUROC 0.69 |
+| C_convnext_tiny_160_seed1 | convnext.yaml img 160, seed=1 | eb3537a | 0.990 [0.980–0.998] | 0.990 | 0.094 (0.008 @T) | 0.928 | seed-variance reference |
+| C_convnext_tiny_160_seed2 | convnext.yaml img 160, seed=2 | eb3537a | 0.992 [0.984–0.998] | 0.992 | 0.087 (0.008 @T) | 0.934 | seed-variance reference |
+| D1_convnext_randaug | + aug.randaugment n=2 m=9 (†) | eb3537a | 0.990 [0.980–0.998] | 0.990 | 0.097 (0.013 @T) | 0.930 | within seed noise everywhere |
+| D2_convnext_mixup | + aug.mixup=0.2 | eb3537a | 0.994 [0.986–1.000] | 0.994 | **0.042** (0.007 @T) | 0.932 | only change that clearly helps raw calibration: NLL 0.061 vs 0.116–0.130 (seeds) |
+| D3_convnext_cutmix | + aug.cutmix=1.0 | eb3537a | 0.992 [0.984–0.998] | 0.992 | 0.068 (0.008 @T) | 0.936 | NLL 0.092; robustness at top of seed range |
+| D4_convnext_erasing | + aug.random_erasing=0.25 | eb3537a | 0.992 [0.982–0.998] | 0.992 | 0.092 (0.007 @T) | 0.933 | within seed noise, incl. occlusion (0.899 vs 0.888–0.908) |
+| D5_convnext_degrade | + aug.degradations blur/down/noise .25, jpeg .2 (†) = configs/convnext_degrade.yaml | eb3537a | 0.990 [0.980–0.998] | 0.990 | 0.093 (0.011 @T) | **0.937** | targeted gains outside seed range: noise 0.927 (seeds 0.884–0.905), low-res 0.927 (0.891–0.911); occlusion 0.884 slightly below |
+
+† launched with an unspaced flow-mapping override (`{n:2,m:9}`) that YAML read as null-valued keys; the effective
+values equal the code defaults shown here (the transform only checks that the mapping is non-empty). The saved
+config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overrides (commit 783a078).
 
 ### Findings after Experiments A/B (validation only)
 - Val accuracy saturates (≥98.8% at 160/224 on 500 images): accuracy can no longer separate candidates; robustness, calibration
@@ -50,3 +61,17 @@ pytest -q tests
 - Models are under-confident before scaling (T ≈ 0.46–0.64 < 1, label smoothing); temperature scaling cuts ECE to 0.01–0.02.
 - 2× T4 vs 1× T4 (ResNet-50@96, 3 epochs): 925 vs 848 img/s (+9%). Training is CPU-bound (4 vCPU PIL augmentation), not GPU-bound
   (GPU-only benchmark: 2351 img/s). Further speed-ups need GPU-side augmentation / pre-resized tensors.
+
+### Findings after Experiments C/D (validation only)
+- **Seed variance** (ConvNeXt-Tiny@160, seeds 42/1/2): val acc 0.990–0.992, mean corrupted acc 0.928–0.934,
+  Caltech OOD_VAL MSP AUROC 0.983–0.994, Mahalanobis 0.998–0.999, ECE@T 0.008–0.009. Any single-run difference
+  inside these ranges is treated as no effect.
+- No augmentation changes val accuracy beyond 1 image of 500 (val is saturated; 4–5 errors, mostly cat/deer/dog/horse).
+- Effects outside seed noise: degradations → robustness to noise (+2–4 pp) and low resolution (+2–4 pp);
+  MixUp → raw calibration (ECE 0.042 vs 0.087–0.094, NLL 0.061 vs 0.116–0.130; equal after temperature scaling).
+  RandAugment, CutMix and RandomErasing alone: no measurable effect (single runs).
+- OOD (Caltech OOD_VAL): Mahalanobis ≈ 0.998–0.999 for every pretrained ConvNeXt run; MSP/energy vary 0.98–0.997
+  between seeds, so MSP is not a stable criterion for picking runs.
+- Training from scratch on 4500 images: 73.4% — confirms transfer learning (plan: "transfer vs full training").
+- Next (sequential, as planned): degradations + MixUp and degradations + CutMix, 3 seeds each, D5 with 2 more seeds,
+  and one run with + RandomErasing; in parallel Experiment E (FixMatch, configs/fixmatch_convnext.yaml) against D5.

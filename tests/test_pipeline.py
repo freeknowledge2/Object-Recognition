@@ -1,5 +1,6 @@
 """Fast unit tests (CPU, no downloads except where STL10_DIR is set).  pytest -q tests"""
 import json, os
+from pathlib import Path
 import numpy as np, pytest, torch
 from datasets import stl10
 from datasets.transforms import eval_transform, train_transform
@@ -59,3 +60,14 @@ def test_config_override_scientific_notation(tmp_path):
     from training.train import load_config
     c = load_config("configs/resnet50.yaml", ["train.optim.lr_backbone=1e-3", "data.img_size=160", "model.head=mlp"])
     assert c["train"]["optim"]["lr_backbone"] == 1e-3 and c["data"]["img_size"] == 160 and c["model"]["head"] == "mlp"
+
+
+def test_all_configs_load_without_malformed_keys():
+    from training.train import load_config
+    for f in sorted(Path("configs").glob("*.yaml")):
+        cfg = load_config(f)
+        for k, v in (cfg.get("aug") or {}).items():
+            if isinstance(v, dict):
+                assert all(x is not None for x in v.values()), (f, k, v)
+    c = load_config("configs/fixmatch_convnext.yaml")
+    assert c["ssl"]["T"] == 0.5 and c["model"]["arch"] == "convnext_tiny" and c["data"]["img_size"] == 160

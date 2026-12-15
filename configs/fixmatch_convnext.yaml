@@ -1,0 +1,14 @@
+# Experiment E — FixMatch on the 100k STL-10 unlabelled images, on the D5 recipe (ConvNeXt-Tiny @160 +
+# degradations), started from ImageNet weights like its supervised reference (D5 + seeds).
+# ssl.T = 0.5: models trained with label smoothing are under-confident (val temperature 0.45–0.60), so raw
+# softmax rarely reaches 0.95; sharpening with the val-scale temperature makes the 0.95 threshold meaningful.
+# batch_per_gpu 32 (32 labelled + 2x96 unlabelled per GPU) to stay inside T4 memory.
+base: convnext_degrade.yaml
+experiment: E_fixmatch_convnext
+ssl: {mu: 3, threshold: 0.95, lambda_u: 1.0, T: 0.5}
+train:
+  batch_per_gpu: 32
+  epochs: 20
+  steps_per_epoch: 300
+  freeze_epochs: 0.5
+  warmup_epochs: 1
