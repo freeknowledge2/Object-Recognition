@@ -2,7 +2,14 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `experiment/model-rebuild`
+## [Unreleased] — branch `release/v1-weights-and-figures`
+
+### Added
+- v1 weights `best_model.pt` (SHA-256 `3b4af95e…`) published on Hugging Face as [`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160). Licence of the weights: CC BY-NC 4.0.
+- Before/after comparison figures (`reports/figures/`, 8 PNGs) generated from measured result files by
+  `reports/figures/make_comparison_figures.py`; original-model training log `reports/baseline_original_history.json`.
+
+## Pull request #1 — merged into `main` (2026-12-15)
 
 ### Added
 - Reproducible training and evaluation pipeline: `datasets/`, `models/`, `training/`, `evaluation/`, `configs/`.
@@ -22,8 +29,8 @@ All notable changes to this project are documented here. Dates are UTC.
   (for example 87.3% on CIFAR-10; measured: 33.2% for the original model) and references to files that are not in the
   repository (`quick_predict.py`, `use_model.py`, `colab_training.py`, `training_results.png`) were dropped.
 
-### Not included
-- The v1 weights (`best_model.pt`): distribution channel and licence status are pending.
+### Not included (at merge time)
+- The v1 weights (`best_model.pt`): added afterwards, see above.
 
 ## [0.1.0] — original release on `main`
 

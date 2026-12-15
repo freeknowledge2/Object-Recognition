@@ -38,7 +38,7 @@ rejected rather than recognised.
 - **Released artefact:** `best_model.pt` = `state_dict` of the fine-tuned model, SHA-256 in `model_config.yaml`
   (`3b4af95e…`); full training checkpoint SHA-256 `eac2baa6…` in `reports/frozen/convnext_t160_degr_mixup_re_s42_v1.json`.
 
-## Licence and terms — status: **requires legal review**
+## Licence and terms
 These items are kept separate on purpose; none of them settles the others.
 1. **This repository's code:** MIT License (`LICENSE`).
 2. **ImageNet (data used to train the initial weights and the source of STL-10 images):** access is granted by
@@ -48,14 +48,15 @@ These items are kept separate on purpose; none of them settles the others.
    but this project has not identified a separate licence for STL-10.
 4. **torchvision pretrained weights:** the model documentation page linked above does not state a licence for the weights;
    the torchvision code is BSD-licensed (package metadata `License: BSD`), which is not by itself a statement about the weights.
-5. **The fine-tuned weights in this release:** their legal status has **not been determined**. It has not been established
-   whether the dataset terms above carry over to weights trained on that data, nor that the weights may be used commercially.
-   Until reviewed, do not assume either a commercial licence or a commercial-use prohibition; treat the weights as
-   research/educational artefacts and obtain legal advice before any other use.
+5. **The fine-tuned weights in this release:** released by the maintainer under
+   [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial, attribution required), decided
+   2026-12-15. This is a conservative choice given items 2–4; no legal opinion has been obtained on whether the dataset
+   terms carry over to trained weights. The licence covers this project's contribution only and does not grant rights
+   that the upstream terms (ImageNet, STL-10, torchvision) do not.
 
-**Distribution status:** the weights are **not** included in the git repository and are not published; the distribution
-channel is pending the maintainer's decision.
+**Distribution:** Hugging Face
+([`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)). SHA-256 of `best_model.pt`: `3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe`.
 
-**Files:** `best_model.pt` (weights only, not in git, not yet published), `model_config.yaml`, `class_mapping.json`,
+**Files:** `best_model.pt` (weights only, on Hugging Face, not in git), `model_config.yaml`, `class_mapping.json`,
 `preprocessing.json`, `ood_stats.npz`, `training_config.yaml`, `training_history.csv`.
 Inference: `python -m release.predict --model-dir <dir> image.jpg`. Reproduction: `python -m release.reproduce_eval`.

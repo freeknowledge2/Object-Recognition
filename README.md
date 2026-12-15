@@ -13,14 +13,20 @@ The repository contains two models:
 | Mean accuracy on corrupted test images | 68.1% | **94.4%** |
 | CIFAR-10, 9 mapped classes | 33.2% | **91.2%** |
 | OOD detection, Caltech-101 (AUROC) | 0.695 (MSP) | **0.999** (Mahalanobis) |
-| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | **not included, not published** (see [Weights](#weights)) |
+| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
 
 ¹ The original checkpoint was selected on the test set by its author, so this number is optimistic by construction.
 ² Measured once, after the recipe, checkpoint, temperature and abstention threshold were frozen
 ([`reports/frozen/`](reports/frozen/)). 95% bootstrap confidence intervals in brackets.
 
-All numbers above are measured; sources are listed in [Results](#results). Read the
+All numbers above are measured; sources are listed in [Results](#results), and the before/after charts are in
+[Comparison figures](#comparison-figures). Read the
 [caveats](#limitations) before comparing them with other work.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/01_headline_accuracy-dark.png">
+  <img alt="Accuracy of v0 and v1 on STL-10 and three external datasets" src="reports/figures/01_headline_accuracy.png" width="100%">
+</picture>
 
 ---
 
@@ -30,6 +36,7 @@ All numbers above are measured; sources are listed in [Results](#results). Read 
 - [Weights](#weights)
 - [Usage](#usage)
 - [Results](#results)
+- [Comparison figures](#comparison-figures)
 - [Reproducing the work](#reproducing-the-work)
 - [Repository layout](#repository-layout)
 - [Testing](#testing)
@@ -45,6 +52,10 @@ Requirements: Python 3 (tested with 3.13), [Git LFS](https://git-lfs.com/). A GP
 git clone https://github.com/freeknowledge2/Object-Recognition.git
 cd Object-Recognition
 git lfs install && git lfs pull          # downloads best_model_STL10.pt (~297 MB)
+
+# v1 weights from Hugging Face, into the release package directory:
+pip install huggingface_hub
+huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 best_model.pt --local-dir release/convnext_t160_v1
 
 python -m venv .venv
 source .venv/bin/activate                 # Windows: .venv\Scripts\activate
@@ -63,13 +74,20 @@ python predict_simple.py path/to/image.jpg
 |---|---|---|---|---|
 | `best_model_STL10.pt` | original (v0) | this repository, Git LFS | 296,798,132 B | `f49f4304…aa76db21` |
 | `checkpoints/baseline_original.pt` | original (v0), preserved copy for the evaluation pipeline | this repository, same LFS object | 296,798,132 B | `f49f4304…aa76db21` |
-| `best_model.pt` | rebuilt (v1), `state_dict` only | **not distributed yet** | ~106 MB | `3b4af95e…` (full hash in [`model_config.yaml`](release/convnext_t160_v1/model_config.yaml)) |
+| `best_model.pt` | rebuilt (v1), `state_dict` only | [Hugging Face](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) (not in git) | 111,379,527 B | `3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe` |
 
-**The v1 weights are deliberately not in this repository and have not been published anywhere.** The distribution
-channel has not been decided, and their licence status requires legal review (see the
-[model card](release/convnext_t160_v1/model_card.md#licence-and-terms--status-requires-legal-review)). There is no
-download link. Everything else needed to use them (configuration, preprocessing, class mapping, calibration and OOD
-statistics) is in [`release/convnext_t160_v1/`](release/convnext_t160_v1/).
+The v1 weights sit next to the rest of the release package (configuration, preprocessing, class mapping, calibration
+and OOD statistics) in [`release/convnext_t160_v1/`](release/convnext_t160_v1/); download `best_model.pt` into that directory (see
+[Quick start](#quick-start)) and it becomes a complete model directory. The whole package, weights included, is published
+on Hugging Face as [`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160); download it without cloning this repository:
+
+```bash
+pip install huggingface_hub
+huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 --local-dir convnext_t160_v1
+```
+
+**Licence of the v1 weights:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), chosen
+by the maintainer because the training data and the pretrained backbone derive from ImageNet. See [Licence](#licence).
 
 If `git lfs pull` was skipped, `best_model_STL10.pt` is a ~130-byte text pointer and loading it fails with an unpickling
 error. Run `git lfs pull` to fetch the real file.
@@ -86,13 +104,13 @@ python gui_classifier.py                      # desktop GUI (Tkinter, needs a di
 Preprocessing: resize to 96×96 without keeping the aspect ratio, STL-10 mean/std normalisation. The original model has
 no "unknown" output: it always picks one of the ten classes, even for noise or unrelated images.
 
-### Rebuilt model (v1) — once the weights are available
+### Rebuilt model (v1)
 
-Put `best_model.pt` in a copy of `release/convnext_t160_v1/`, then:
+After downloading `best_model.pt` into `release/convnext_t160_v1/` (see [Quick start](#quick-start)):
 
 ```bash
-python -m release.predict --model-dir path/to/convnext_t160_v1 image1.jpg image2.png
-python -m release.predict --model-dir path/to/convnext_t160_v1 image1.jpg --json
+python -m release.predict --model-dir release/convnext_t160_v1 image1.jpg image2.png
+python -m release.predict --model-dir release/convnext_t160_v1 image1.jpg --json
 ```
 
 From Python:
@@ -101,7 +119,7 @@ From Python:
 from PIL import Image
 from release.predict import Predictor
 
-predictor = Predictor("path/to/convnext_t160_v1")          # device="cuda" for GPU
+predictor = Predictor("release/convnext_t160_v1")          # device="cuda" for GPU
 result = predictor([Image.open("image.jpg")])[0]
 # {'class': 'dog', 'probability': 0.97, 'abstain': False, 'ood_score': ..., 'probs': {...}}
 ```
@@ -132,6 +150,53 @@ Per-class precision/recall, robustness by corruption type and OOD metrics:
 [`reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json`](reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json),
 [`reports/baseline_original_test.json`](reports/baseline_original_test.json). The full experiment log (all candidates,
 validation only) is in [`EXPERIMENTS.md`](EXPERIMENTS.md).
+
+## Comparison figures
+
+Original model (v0) vs rebuilt model (v1). Every chart is drawn by
+[`reports/figures/make_comparison_figures.py`](reports/figures/make_comparison_figures.py) from the measured result files
+listed in [Results](#results); nothing is re-measured or estimated, and the sealed test set is not read again. Each chart
+exists in a light and a dark version and follows your GitHub theme. Regenerate with
+`python reports/figures/make_comparison_figures.py` (needs `matplotlib`).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/02_per_class-dark.png">
+  <img alt="Per-class recall and precision of v0 and v1" src="reports/figures/02_per_class.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/03_confusion_matrices-dark.png">
+  <img alt="Confusion matrices of v0 and v1, errors only" src="reports/figures/03_confusion_matrices.png" width="100%">
+</picture>
+
+The largest remaining v1 error is car → truck (16 images).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/04_robustness_per_corruption-dark.png">
+  <img alt="Accuracy of v0 and v1 on 25 corrupted copies of the test set" src="reports/figures/04_robustness_per_corruption.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/05_degradation_curves-dark.png">
+  <img alt="Accuracy as blur, low resolution, noise, occlusion, rotation and JPEG compression get stronger" src="reports/figures/05_degradation_curves.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/06_calibration_confidence-dark.png">
+  <img alt="Calibration metrics and confidence versus accuracy under corruption" src="reports/figures/06_calibration_confidence.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/07_ood_detection-dark.png">
+  <img alt="Out-of-distribution detection, AUROC and FPR at 95% TPR" src="reports/figures/07_ood_detection.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/08_training_curves-dark.png">
+  <img alt="Training curves of v0 and v1" src="reports/figures/08_training_curves.png" width="100%">
+</picture>
+
+v1's train accuracy is measured on MixUp / erased images, so it is lower by design.
 
 ## Reproducing the work
 
@@ -180,7 +245,8 @@ pip install -r requirements-release.txt
 pytest -q tests
 ```
 
-Expected without the v1 weights and the dataset: **15 passed, 3 skipped**. The skipped tests need external files and
+Expected without `RELEASE_WEIGHTS` and the dataset: **15 passed, 3 skipped**. To run the release tests with the
+downloaded v1 weights: `RELEASE_WEIGHTS=release/convnext_t160_v1/best_model.pt pytest -q tests`. The skipped tests need external files and
 say so in their skip reason:
 
 | Test | Runs when |
@@ -202,10 +268,14 @@ say so in their skip reason:
 
 ## Licence
 
-The code is released under the [MIT License](LICENSE). The licence status of the model weights (v0 and v1) is **not
-determined**: they derive from ImageNet-pretrained torchvision weights and from STL-10, whose images come from ImageNet,
-whose terms allow non-commercial research and educational use. See the
-[model card](release/convnext_t160_v1/model_card.md) and obtain legal advice before any commercial use.
+The code is released under the [MIT License](LICENSE).
+
+The **v1 weights** (published on Hugging Face) are released under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): non-commercial use only, with attribution. They derive
+from ImageNet-pretrained torchvision weights and from STL-10, whose images come from ImageNet, whose terms allow
+non-commercial research and educational use; the maintainer has not obtained a legal opinion, so the non-commercial
+licence is the conservative choice. The licence status of the **v0 weights** is not determined. See the
+[model card](release/convnext_t160_v1/model_card.md).
 
 ## Citation
 

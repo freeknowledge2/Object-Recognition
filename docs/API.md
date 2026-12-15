@@ -18,7 +18,8 @@ CLASSES = ["airplane", "bird", "car", "cat", "deer", "dog", "horse", "monkey", "
 ## Rebuilt model v1: `release.predict.Predictor`
 
 Needs a release directory: the files from [`release/convnext_t160_v1/`](../release/convnext_t160_v1/) plus
-`best_model.pt`. **The v1 weights are not distributed yet**, so this works only for people who already have them.
+`best_model.pt`. Download the weights from
+Hugging Face ([`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)).
 
 ```python
 from PIL import Image
