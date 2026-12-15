@@ -1,0 +1,50 @@
+aug:
+  color_jitter:
+  - 0.3
+  - 0.3
+  - 0.3
+  - 0.05
+  degradations:
+    blur_p: 0.25
+    down_p: 0.25
+    jpeg_p: 0.2
+    noise_p: 0.25
+  mixup: 0.2
+  random_erasing: 0.25
+  rrc_scale:
+  - 0.35
+  - 1.0
+data:
+  eval_mode: resize_crop
+  img_size: 160
+  norm: imagenet
+  openimages: true
+experiment: N1_oi_improved
+model:
+  arch: convnext_tiny
+  drop_path: 0.1
+  dropout: 0.2
+  head: linear
+  pretrained: true
+sampling:
+  balance_power: 0.5
+  stl_weight: 3.0
+seed: 2
+train:
+  amp: true
+  batch_per_gpu: 64
+  early_stop_patience: 4
+  ema: 0.9995
+  epochs: 12
+  freeze_epochs: 0.5
+  grad_clip: 1.0
+  label_smoothing: 0.1
+  min_lr_ratio: 0.01
+  optim:
+    layer_decay: 0.7
+    lr_backbone: 0.0002
+    lr_head: 0.001
+    weight_decay: 0.05
+  select_metric: mean_val_acc
+  warmup_epochs: 1
+  workers: 4
