@@ -53,6 +53,7 @@ pytest -q tests
 | F_degr_cutmix_s42 / s1 / s2 | convnext_degrade.yaml + aug.cutmix=1.0 | 36cd429 | 0.994 / 0.994 / 0.992 | same | 0.076 / 0.061 / 0.066 | **0.949 / 0.947 / 0.949** | most robust (all 3 seeds above every other group) but Caltech MSP AUROC 0.985–0.988 (base 0.983–0.994), MSP FPR95 4.0% vs 2.4–3.0% |
 | F_degr_mixup_erasing_s42 | + aug.mixup=0.2 aug.random_erasing=0.25 | 36cd429 | 0.994 | 0.994 | 0.041 (0.007 @T) | 0.947 | single seed: robustness ≈ cutmix, calibration ≈ mixup, occlusion 0.921 (best); seeds 1/2 in Exp G |
 
+| E_fixmatch_convnext | configs/fixmatch_convnext.yaml (D5 recipe + FixMatch on 100k unlabelled, ssl.T 0.5, thr 0.95, 20×300 steps, bs 32/GPU) | 36cd429 | 0.992 | 0.992 | 0.061 (0.004 @T) | 0.944 | **rejected**: Caltech OOD_VAL MSP AUROC 0.898 / FPR95 13.9% (D5 seeds 0.990–0.991 / 2.3–3.4%), energy 0.857; Mahalanobis unchanged 0.999. Mask rate 0.88–0.99 |
 † launched with an unspaced flow-mapping override (`{n:2,m:9}`) that YAML read as null-valued keys; the effective
 values equal the code defaults shown here (the transform only checks that the mapping is non-empty). The saved
 config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overrides (commit 783a078).
@@ -92,3 +93,13 @@ config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overr
   Exp G tests + RandomErasing on both combos (3 seeds each) before the recipe is frozen.
 - Run E v1 (FixMatch) failed: rank 0 streamed the unlabelled archive inside torchrun and rank 1 hit the 600 s store timeout.
   Relaunched with a pre-download step; train.py now uses a 1 h process-group timeout (24fa016).
+
+### Experiment E (FixMatch) — rejected under the acceptance rule
+- vs. its supervised reference D5 (3 seeds): robustness 0.944 vs 0.937–0.939, raw ECE 0.061 vs 0.089–0.095, accuracy equal.
+- But softmax-based OOD detection collapses: Caltech OOD_VAL MSP AUROC 0.898 (D5 0.990–0.991), FPR95 13.9% (2.3–3.4%);
+  energy 0.857. The difference is far outside seed variance.
+- Likely cause: the STL-10 unlabelled split contains many images outside the 10 classes; with ssl.T 0.5 sharpening the
+  confidence mask passed 88–99% of them, so the model learnt to give confident class predictions to OOD content.
+- Gains it brings (robustness, calibration) are matched by supervised degr + CutMix/MixUp without the OOD cost, so SSL is
+  not pursued further. An OOD-filtered variant (e.g. Mahalanobis-gated pseudo-labels, ssl.T 1.0) would be the next thing to try.
+- Cost: 781 s download + 3307 s training on 2× T4 (bs 32+192/GPU, 7.4 GB peak per GPU).
