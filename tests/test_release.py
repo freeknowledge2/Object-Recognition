@@ -1,4 +1,4 @@
-"""Release package tests. Weights are not in git: set RELEASE_WEIGHTS to best_model.pt (tests skip otherwise)."""
+"""Release package tests. Weights are on Hugging Face: set RELEASE_WEIGHTS to the downloaded best_model.pt to best_model.pt (tests skip otherwise)."""
 import json, os, shutil
 from pathlib import Path
 import numpy as np, pytest, yaml

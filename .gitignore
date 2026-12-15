@@ -71,4 +71,8 @@ desktop.ini
 experiments/**/*.pt
 checkpoints/*.pt
 !checkpoints/baseline_original.pt
+# v1 weights are distributed via Hugging Face, not git
 release/convnext_t160_v1/best_model.pt
+
+# Comparison figures committed on purpose
+!reports/figures/*.png

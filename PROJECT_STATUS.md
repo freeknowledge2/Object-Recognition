@@ -13,16 +13,16 @@ Last updated: 2026-12-15.
 - **Rebuilt model (v1)** — ConvNeXt-Tiny @160 with synthetic degradations, MixUp and RandomErasing; frozen before
   test access; one-shot official test: 98.88% vs 91.96% for v0 on the same images.
 - **Release package** — [`release/convnext_t160_v1/`](release/convnext_t160_v1/) with model card, evaluation report,
-  preprocessing, calibration and OOD statistics (weights excluded).
+  preprocessing, calibration and OOD statistics, and a link to the weights on Hugging Face.
 - **Release audit** — [`reports/FINAL_RELEASE_AUDIT.md`](reports/FINAL_RELEASE_AUDIT.md).
 
 ## Open decisions (maintainer)
 
 | Item | Status |
 |---|---|
-| Distribution channel for the v1 weights (GitHub Release, Git LFS, Hugging Face, …) | not decided; weights are not published |
-| Licence of the fine-tuned weights | requires legal review (ImageNet-derived data, see the model card) |
-| Merging `experiment/model-rebuild` into `main` | pending review of pull request #1 |
+| Distribution channel for the v1 weights | decided 2026-12-15: Hugging Face ([`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)) |
+| Licence of the fine-tuned weights | decided 2026-12-15: CC BY-NC 4.0 (conservative; no legal opinion obtained) |
+| Merging `experiment/model-rebuild` into `main` | done (pull request #1) |
 | Continuous integration (running `pytest` on pull requests) | not set up |
 
 ## Known limitations
