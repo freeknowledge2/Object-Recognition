@@ -47,7 +47,7 @@ def main():
     slug = f"or-{a.name}"
     d = Path(tempfile.mkdtemp(prefix="kjob_")); cmds = "\n".join(f"sh({c!r})" for c in a.cmd)
     root = Path(__file__).resolve().parents[1]
-    tgz = subprocess.check_output(["git", "archive", "--format=tar.gz", a.commit, "--", ".", ":(exclude)*.pt"], cwd=root)
+    tgz = subprocess.check_output(["git", "archive", "--format=tar.gz", a.commit, "--", ".", ":(exclude)*.pt", ":(exclude)*.png", ":(exclude)*.npz", ":(exclude)*.csv.gz"], cwd=root)
     bundle = base64.b64encode(tgz).decode()
     (d / "run.py").write_text(TEMPLATE.format(repo=REPO, commit=a.commit, commands=cmds, bundle=bundle))
     meta = {"id": f"{a.user}/{slug}", "title": slug, "code_file": "run.py", "language": "python", "kernel_type": "script",
