@@ -1,0 +1,6 @@
+{
+ "val_accuracy": 0.992,
+ "val_accuracy_at_freeze": 0.992,
+ "val_coverage_at_threshold": 0.95,
+ "expected_coverage": 0.95
+}

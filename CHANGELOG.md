@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
+## [Unreleased] — branch `experiment/v2-openimages` (2026-12-15)
+
+### Added
+- Dataset v2: 83,549 Open Images V7 object crops for the ten classes (`datasets/openimages.py`, `scripts/openimages/`,
+  crop list `datasets/splits/openimages_v1_subset.csv.gz`), near-duplicate exclusion list (3,677 crops).
+- Training: class-rebalanced sampler, weight EMA, layer-wise LR decay, stochastic depth (`training/train.py`,
+  `models/factory.py`); configs `v2_oi_v1recipe.yaml`, `v2_oi_improved.yaml`; experiments N0, N1 (3 seeds).
+- v2 model `convnext_t160_oi_v2_s42`: frozen manifest, one-shot three-model test `evaluation/final_test_v2.py`,
+  release package without weights `release/convnext_t160_oi_v2/`, report `reports/v2/V2_REPORT.md`,
+  figures `reports/figures_v2/`.
+
+### Changed
+- `kaggle/job.py` leaves PNG, NPZ and `.csv.gz` files out of the kernel bundle (Kaggle rejected a 7 MB script).
+
 ## [Unreleased] — branch `release/v1-weights-and-figures`
 
 ### Added

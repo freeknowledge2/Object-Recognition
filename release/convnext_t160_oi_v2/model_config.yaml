@@ -1,0 +1,15 @@
+arch: convnext_tiny
+head: linear
+num_classes: 10
+dropout: 0.2
+img_size: 160
+params_M: 27.828
+manifest_id: convnext_t160_oi_v2_s42
+weights_sha256: 90b354d4314746fdda6cff3055c03977e3107ee5d98aafaa756230ab0e4d4f13
+temperature: 0.6636722826804665
+abstention:
+  score: mahalanobis
+  threshold: -3800.269274242058
+  rule: 95% coverage of in-distribution STL-10 val images (validate.py, val + Caltech
+    OOD_VAL only), same rule as v1
+  stats_file: ood_stats.npz

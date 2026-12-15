@@ -27,6 +27,8 @@ Object-Recognition/
 ├── datasets/
 │   ├── stl10.py                  download, SHA-256 verification, loaders, sealed test split
 │   ├── splits/stl10_trainval_v1.json   frozen 4500/500 train/validation split
+│   ├── splits/openimages_v1_*    v2: list of Open Images crops, near-duplicate exclusion list
+│   ├── openimages.py             v2: Open Images crop loader (sealed test split) and near-duplicate scan
 │   ├── transforms.py             train / eval transforms, synthetic degradations
 │   ├── loaders.py                in-memory and file-based datasets
 │   ├── quality.py                data QC report and split generation
@@ -47,6 +49,7 @@ Object-Recognition/
 ├── release/
 │   ├── convnext_t160_v1/         v1 package WITHOUT weights: config, preprocessing, class mapping,
 │   │                             OOD statistics, model card, evaluation report, training history
+│   ├── convnext_t160_oi_v2/      v2 package WITHOUT weights (same layout)
 │   ├── predict.py                v1 inference CLI and `Predictor` API
 │   ├── build_release.py          builds the package from the frozen manifest
 │   └── reproduce_eval.py         re-checks released numbers
@@ -57,6 +60,8 @@ Object-Recognition/
 │   └── hw_benchmark/out/         hardware benchmark output incl. full pip freeze of the Kaggle image
 ├── reports/                      audits, frozen manifest, final test results, test access log (see reports/README.md)
 ├── kaggle/job.py                 runs commands on Kaggle 2× T4 at an exact commit
+├── kaggle/v2_run.sh, v2_final_test.sh   v2 training run and one-shot three-model test
+├── scripts/openimages/           builds the Open Images crop dataset from the official annotations
 ├── tests/                        pytest suite (test_pipeline.py, test_release.py)
 ├── docs/
 │   ├── TRAINING.md               training and evaluation guide

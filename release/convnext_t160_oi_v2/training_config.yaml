@@ -1,0 +1,50 @@
+experiment: N1_oi_improved
+seed: 42
+model:
+  arch: convnext_tiny
+  head: linear
+  pretrained: true
+  dropout: 0.2
+  drop_path: 0.1
+data:
+  img_size: 160
+  norm: imagenet
+  eval_mode: resize_crop
+  openimages: true
+aug:
+  rrc_scale:
+  - 0.35
+  - 1.0
+  color_jitter:
+  - 0.3
+  - 0.3
+  - 0.3
+  - 0.05
+  degradations:
+    blur_p: 0.25
+    down_p: 0.25
+    noise_p: 0.25
+    jpeg_p: 0.2
+  mixup: 0.2
+  random_erasing: 0.25
+train:
+  epochs: 12
+  batch_per_gpu: 64
+  workers: 4
+  amp: true
+  optim:
+    lr_backbone: 0.0002
+    lr_head: 0.001
+    weight_decay: 0.05
+    layer_decay: 0.7
+  warmup_epochs: 1
+  freeze_epochs: 0.5
+  min_lr_ratio: 0.01
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  select_metric: mean_val_acc
+  early_stop_patience: 4
+  ema: 0.9995
+sampling:
+  balance_power: 0.5
+  stl_weight: 3.0

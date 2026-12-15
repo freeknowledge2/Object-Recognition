@@ -1,2 +1,4 @@
 {"time": "2026-12-15T02:45:14.740607Z", "manifest_id": "convnext_t160_degr_mixup_re_s42_v1", "status": "started", "sha": "eac2baa6ac04e8208a8f044f57664e2cd74e91512d6a8ce44b47a5fce6f2fd48"}
 {"time": "2026-12-15T02:55:42.893569Z", "manifest_id": "convnext_t160_degr_mixup_re_s42_v1", "status": "completed", "report": "/kaggle/temp/repo/reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json"}
+{"time": "2026-12-15T20:42:50.385730Z", "manifest_id": "convnext_t160_oi_v2_s42", "status": "started", "sha": "73b06369b71faded0cada8ee0703bf7079f85c31e76f719c06ac6d7344f618a8", "also_scored": {"convnext_t160_degr_mixup_re_s42_v1": "eac2baa6ac04e8208a8f044f57664e2cd74e91512d6a8ce44b47a5fce6f2fd48", "original": "checkpoints/baseline_original.pt"}, "sets": "stl10_test+externals+openimages_test"}
+{"time": "2026-12-15T21:00:15.316435Z", "manifest_id": "convnext_t160_oi_v2_s42", "status": "completed", "report": "/kaggle/temp/repo/reports/final_test_v2_convnext_t160_oi_v2_s42.json"}

@@ -130,3 +130,44 @@ config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overr
   Caltech OOD_TEST Mahalanobis AUROC 0.999. Full table: `release/convnext_t160_v1/evaluation_report.md`.
 - Release package: `release/convnext_t160_v1/` (weights on Hugging Face), CLI `release/predict.py`,
   reproduction `release/reproduce_eval.py`, tests `tests/test_release.py`, pinned `requirements-release.txt`.
+
+## Dataset v2 — Open Images crops (branch `experiment/v2-openimages`, 2026-12-15)
+**Goal:** a bigger, more varied training set for the same 10 classes, trainable well within the 30 h/week Kaggle 2× T4 quota,
+compared fairly with the original model and release v1 on common test sets.
+
+**Data (`datasets/openimages.py`, `scripts/openimages/`, manifest `datasets/splits/openimages_v1_subset.csv.gz`):**
+Open Images V7 human-verified boxes → square crop (+10% context) → 192 px. Mapping: Fixed-wing aircraft→airplane,
+Bird (+17 subclasses)→bird, Car (+Limousine; Van excluded)→car, Cat, Deer, Dog, Horse, Monkey, Boat (+Barge, Gondola, Canoe)→ship,
+Truck. No group-of/depiction/inside boxes, box ≥12% side and ≥3% area, images with two target classes skipped, ≤2 crops/image,
+≤12k crops/class. 86,883 train / 2,398 val / 4,659 test crops (test sealed like STL-10 test). Private Kaggle dataset
+`johnberret/oi-stl10-crops-v1`.
+
+**Leakage check (`python -m datasets.openimages dedup`, ResNet-50 IN1k embeddings, cosine ≥ 0.90):** Open Images contains
+exact copies of STL-10 test photos (both come from Flickr; examples: `reports/v2/dedup_top_pairs_stl_test.jpg`, cosine 0.97+).
+Excluded 3,677 crops (`datasets/splits/openimages_v1_exclude.json`): train/val crops close to any STL-10 test image or any OI
+test crop, and OI test crops close to STL-10 train. The 0.90 threshold is conservative (it also removes look-alikes);
+copies with heavy re-cropping below 0.90 cannot be ruled out. Training set after dedup: 4,500 STL-10 + 83,549 OI crops.
+
+**Method.** N0 = the frozen v1 recipe unchanged (ConvNeXt-T@160, degradations, MixUp 0.2, RandomErasing 0.25), only the data
+differs. N1 = fine-tuning recipe adapted to the bigger set, following the ConvNeXt fine-tuning recipe (Liu et al. 2022) and
+LP-FT (Kumar et al. 2022): head warm-up, layer-wise LR decay 0.7 (top 2e-4), stochastic depth 0.1, weight EMA 0.9995,
+square-root class-rebalanced sampling (deer/monkey ~2k crops vs 12k) with STL-10 images ×3. 12 epochs, selection on
+mean(STL-10 val acc, OI val balanced acc). Throughput ~370 img/s on 2× T4 (CPU-bound as before); ~4 min/epoch.
+
+| Run | Val acc (500) | OI val bal. acc | Robust (mean corrupted, val) | Occlusion | Raw ECE | Val NLL | Caltech MSP AUROC / FPR95 | Maha AUROC |
+|---|---|---|---|---|---|---|---|---|
+| v1 reference (F_degr_mixup_erasing, 3 seeds) | 0.990–0.994 | n/a | 0.941–0.947 | 0.916±0.005 | 0.046±0.007 | — | 0.991 / 0.034 | 0.999 |
+| N0_oi_v1recipe | 0.988 | 0.992 | 0.947 | 0.910 | 0.035 | 0.064 | 0.981 / 0.051 | 0.9997 |
+| **N1_oi_improved (s42)** | 0.992 | 0.993 | **0.951** | 0.916 | 0.037 | **0.054** | 0.981 / 0.042 | 0.9997 |
+| N1_oi_improved_s1 / s2 | 0.994 / 0.992 | 0.990 / 0.992 | 0.953 / 0.953 | 0.911 / 0.920 | 0.036 / 0.034 | 0.058 / 0.054 | 0.986 / 0.036; 0.976 / 0.050 | 0.9997 / 0.9995 |
+
+**Decision (validation only, before any test access):** N1 recipe; checkpoint = seed 42, fixed in advance
+(`reports/frozen/convnext_t160_oi_v2_s42.json`, T = 0.664, Mahalanobis threshold −3800.27 at 95% val coverage).
+Robustness gain over v1 holds on all 3 seeds (0.951–0.953 vs 0.941–0.947). Caveat: softmax (MSP) OOD on Caltech is slightly
+worse than v1 (AUROC 0.976–0.986 vs 0.991); the deployed OOD score (Mahalanobis) is unchanged at 0.9995+.
+GPU cost: N0 1.4 h, N1 1.2 h, seeds 0.8 + 0.9 h (incl. data/dedup setup), final test 0.3 h.
+
+**Final test (one-shot, 2026-12-15 20:42–21:00 UTC, `evaluation/final_test_v2.py`, all three models on identical data):**
+STL-10 test 98.95% [98.74–99.17] vs v1 98.88% vs v0 91.96% (tie with v1); Open Images test balanced acc 98.2% vs 91.6% vs 78.9%;
+CIFAR-10 9-class 95.7% vs 91.2%; Caltech in-class 99.0% vs 96.6%; Imagewoof 97.4% vs 95.7%; corrupted mean 94.7% vs 94.4%;
+Caltech OOD_TEST Mahalanobis AUROC 0.9994 vs 0.9991, MSP 0.983 vs 0.995. Full write-up: `reports/v2/V2_REPORT.md`.
