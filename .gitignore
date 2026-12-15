@@ -71,3 +71,4 @@ desktop.ini
 experiments/**/*.pt
 checkpoints/*.pt
 !checkpoints/baseline_original.pt
+release/convnext_t160_v1/best_model.pt

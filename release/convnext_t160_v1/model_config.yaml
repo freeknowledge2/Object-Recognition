@@ -1,0 +1,15 @@
+arch: convnext_tiny
+head: linear
+num_classes: 10
+dropout: 0.2
+img_size: 160
+params_M: 27.828
+manifest_id: convnext_t160_degr_mixup_re_s42_v1
+weights_sha256: 3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe
+temperature: 0.5668975214634141
+abstention:
+  score: mahalanobis
+  threshold: -3689.7640035229915
+  rule: 95% coverage of in-distribution val images (Phase 6, val + Caltech OOD_VAL
+    only)
+  stats_file: ood_stats.npz

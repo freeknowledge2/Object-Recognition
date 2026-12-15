@@ -123,3 +123,9 @@ config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overr
 - Phase 6 (val + Caltech OOD_VAL only): temperature T = 0.567; abstention score = Mahalanobis (tied covariance on train
   features), threshold = 95% coverage of in-distribution val images (−3689.76): val selective accuracy 99.6%,
   Caltech OOD_VAL accepted 0.13%, synthetic OOD accepted 0.67%.
+
+## Phase 7 — official test (one-shot, 2026-12-15 02:45–02:55 UTC) and Phase 8 release
+- Test accuracy 98.88% [98.63–99.09] vs original 91.96%; corrupted-image mean 94.4% vs 68.1%; CIFAR-10 9-class 91.2% vs 33.2%;
+  Caltech OOD_TEST Mahalanobis AUROC 0.999. Full table: `release/convnext_t160_v1/evaluation_report.md`.
+- Release package: `release/convnext_t160_v1/` (weights distributed separately), CLI `release/predict.py`,
+  reproduction `release/reproduce_eval.py`, tests `tests/test_release.py`, pinned `requirements-release.txt`.
