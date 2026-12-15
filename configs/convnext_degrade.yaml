@@ -1,0 +1,7 @@
+# Experiment D5 recipe written out explicitly (D5 itself was launched with a malformed override whose
+# effective values equal these defaults). ConvNeXt-Tiny @160 + synthetic degradations.
+base: convnext.yaml
+experiment: D5_convnext_degrade
+data: {img_size: 160}
+aug:
+  degradations: {blur_p: 0.25, down_p: 0.25, noise_p: 0.25, jpeg_p: 0.2}

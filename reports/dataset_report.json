@@ -1,0 +1,69 @@
+{
+ "generated": "2026-12-14T16:06:01.635264Z",
+ "near_dup_threshold": 0.97,
+ "sha256": {
+  "train_X.bin": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82",
+  "train_y.bin": "0cd44363fdaae70fdc79bc8a500aef0436bf2476db3292726814afed629d40dc",
+  "test_X.bin": "5763f4f98a73b2c85eba7ba4a846299df17a1f602287ab2bf94be020f931ac20",
+  "test_y.bin": "fb12a5783a605f75bc6f5b9f2724596ce2eb5dd4dd82a14f6863c2d66e52560e"
+ },
+ "labelled": {
+  "n": 5000,
+  "shape": [
+   96,
+   96,
+   3
+  ],
+  "class_counts": {
+   "airplane": 500,
+   "bird": 500,
+   "car": 500,
+   "cat": 500,
+   "deer": 500,
+   "dog": 500,
+   "horse": 500,
+   "monkey": 500,
+   "ship": 500,
+   "truck": 500
+  },
+  "constant_images": 0,
+  "exact_duplicates": 0,
+  "near_dup_pairs": 5,
+  "near_dup_pairs_label_conflict": [],
+  "images_in_dup_groups": 10
+ },
+ "split": "created",
+ "split_stats": {
+  "n_train": 4500,
+  "n_val": 500,
+  "train_counts": [
+   450,
+   450,
+   450,
+   450,
+   450,
+   450,
+   450,
+   450,
+   450,
+   450
+  ],
+  "val_counts": [
+   50,
+   50,
+   50,
+   50,
+   50,
+   50,
+   50,
+   50,
+   50,
+   50
+  ],
+  "train_val_near_dup_pairs": 0
+ },
+ "test_overlap_counts_only": {
+  "near_dup_test_vs_labelled": 22,
+  "note": "STL-10 property; reported, not used for any decision."
+ }
+}

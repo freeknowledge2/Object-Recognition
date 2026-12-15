@@ -1,0 +1,19 @@
+# Experiment A — reproducible ResNet-50 transfer-learning baseline (new pipeline).
+experiment: A_resnet50
+seed: 42
+model: {arch: resnet50, head: linear, pretrained: true, dropout: 0.2}
+data: {img_size: 96, norm: imagenet, eval_mode: resize_crop}
+aug: {rrc_scale: [0.35, 1.0], color_jitter: [0.3, 0.3, 0.3, 0.05]}
+train:
+  epochs: 40
+  batch_per_gpu: 64          # global 128 on 2x T4
+  workers: 4
+  amp: true
+  optim: {lr_backbone: 1.0e-4, lr_head: 1.0e-3, weight_decay: 0.05}
+  warmup_epochs: 3
+  freeze_epochs: 2           # head-only warm-up, then full fine-tune with discriminative LR
+  min_lr_ratio: 0.01
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  select_metric: accuracy
+  early_stop_patience: 10

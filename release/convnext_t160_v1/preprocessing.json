@@ -1,0 +1,22 @@
+{
+ "input": "RGB image, any size",
+ "resize": {
+  "shorter_side": 160,
+  "interpolation": "bicubic"
+ },
+ "center_crop": 160,
+ "to_tensor": "uint8 [0,255] -> float [0,1]",
+ "normalize": {
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ]
+ },
+ "note": "aspect-preserving (the original model squashed to 96x96 with STL-10 statistics)"
+}

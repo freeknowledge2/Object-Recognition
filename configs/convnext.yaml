@@ -1,0 +1,5 @@
+base: resnet50.yaml
+experiment: C_convnext_tiny
+model: {arch: convnext_tiny, head: linear, pretrained: true, dropout: 0.2}
+train:
+  optim: {lr_backbone: 5.0e-5, lr_head: 1.0e-3, weight_decay: 0.05}

@@ -1,0 +1,2 @@
+{"time": "2026-12-15T02:45:14.740607Z", "manifest_id": "convnext_t160_degr_mixup_re_s42_v1", "status": "started", "sha": "eac2baa6ac04e8208a8f044f57664e2cd74e91512d6a8ce44b47a5fce6f2fd48"}
+{"time": "2026-12-15T02:55:42.893569Z", "manifest_id": "convnext_t160_degr_mixup_re_s42_v1", "status": "completed", "report": "/kaggle/temp/repo/reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json"}

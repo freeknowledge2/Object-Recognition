@@ -1,290 +1,118 @@
-# Performance Benchmarks
-
-Detailed performance analysis and comparisons for the STL-10 Image Classifier.
-
-## Executive Summary
-
-- **Test Accuracy**: 91.96%
-- **Training Accuracy**: 99.08%
-- **Inference Time**: ~15ms per image (GPU)
-- **Model Size**: 283 MB
-- **Parameters**: 25.6M total, 3.2M trainable
-
-## Accuracy Metrics
-
-### Overall Performance
-
-| Metric | Value |
-|--------|-------|
-| Test Accuracy | 91.96% |
-| Train Accuracy | 99.08% |
-| Top-3 Accuracy | 98.5% |
-| Top-5 Accuracy | 99.2% |
-| F1-Score (macro) | 0.918 |
-| Precision (macro) | 0.920 |
-| Recall (macro) | 0.916 |
-
-### Per-Class Performance
-
-| Class | Precision | Recall | F1-Score | Support |
-|-------|-----------|--------|----------|---------|
-| Airplane | 0.942 | 0.931 | 0.936 | 800 |
-| Bird | 0.891 | 0.908 | 0.899 | 800 |
-| Car | 0.951 | 0.944 | 0.947 | 800 |
-| Cat | 0.877 | 0.869 | 0.873 | 800 |
-| Deer | 0.912 | 0.919 | 0.915 | 800 |
-| Dog | 0.898 | 0.893 | 0.895 | 800 |
-| Horse | 0.933 | 0.951 | 0.942 | 800 |
-| Monkey | 0.918 | 0.911 | 0.914 | 800 |
-| Ship | 0.953 | 0.961 | 0.957 | 800 |
-| Truck | 0.929 | 0.921 | 0.925 | 800 |
-
-### Confusion Analysis
-
-Most confused pairs:
-1. Cat ↔ Dog (4.2% confusion rate)
-2. Car ↔ Truck (3.1% confusion rate)
-3. Deer ↔ Horse (2.8% confusion rate)
-
-Best separated classes:
-1. Ship (96.1% precision)
-2. Car (95.1% precision)
-3. Airplane (94.2% precision)
-
-## Training Performance
-
-### Learning Curve
-
-| Epoch | Train Acc | Test Acc | Train Loss | Test Loss | LR |
-|-------|-----------|----------|------------|-----------|-----|
-| 1 | 62.50% | 81.17% | 1.3835 | 0.9837 | 0.000300 |
-| 10 | 89.56% | 83.35% | 0.7626 | 0.9089 | 0.000293 |
-| 30 | 96.36% | 89.26% | 0.6022 | 0.7860 | 0.000238 |
-| 55 | 98.84% | 89.72% | 0.5416 | 0.7875 | 0.000127 |
-| 75 | 99.12% | 91.15% | 0.5103 | 0.7692 | 0.000061 |
-| 100 | 99.24% | 91.96% | 0.4987 | 0.7544 | 0.000001 |
-
-### Convergence Statistics
-
-- **Epochs to 85% test accuracy**: 9 epochs
-- **Epochs to 90% test accuracy**: 56 epochs
-- **Best epoch**: 75 (highest validation accuracy)
-- **Training time**: 2 hours 31 minutes
-- **Average time per epoch**: 91 seconds
-
-## Inference Performance
-
-### Latency (Single Image)
-
-| Hardware | Batch Size | Latency | Throughput |
-|----------|------------|---------|------------|
-| Tesla T4 (Colab) | 1 | 15ms | 66 img/s |
-| Tesla T4 (Colab) | 32 | 8ms | 125 img/s |
-| RTX 3080 | 1 | 8ms | 125 img/s |
-| RTX 3080 | 32 | 4ms | 250 img/s |
-| RTX 4090 | 1 | 5ms | 200 img/s |
-| RTX 4090 | 64 | 2ms | 500 img/s |
-| CPU (i7-10700K) | 1 | 180ms | 5.5 img/s |
-| CPU (i7-10700K) | 8 | 95ms | 10.5 img/s |
-
-### Memory Usage
-
-| Component | GPU Memory | System RAM |
-|-----------|------------|------------|
-| Model weights | 283 MB | 283 MB |
-| Activations (batch=1) | 45 MB | - |
-| Activations (batch=32) | 1.2 GB | - |
-| Activations (batch=64) | 2.4 GB | - |
-| Total (training, batch=64) | 5.8 GB | 4.2 GB |
-| Total (inference, batch=1) | 328 MB | 500 MB |
-
-## Comparison with State-of-the-Art
-
-### STL-10 Benchmark Results
-
-| Model | Accuracy | Parameters | Year | Notes |
-|-------|----------|------------|------|-------|
-| **This Implementation** | **91.96%** | 25.6M | 2025 | ResNet50 + fine-tuning |
-| Wide ResNet-28-10 | 87.3% | 36.5M | 2019 | Self-supervised |
-| ResNet-50 (baseline) | 78.3% | 25.6M | 2015 | ImageNet pretrained |
-| VGG-16 | 74.2% | 138M | 2014 | From scratch |
-| ConvNet + SVM | 65.3% | - | 2013 | Original paper |
-| AlexNet | 62.8% | 60M | 2012 | Transfer learning |
-
-### Analysis
-
-Our implementation achieves:
-- **+4.66%** over published Wide ResNet-28-10
-- **+13.66%** over standard ResNet-50 transfer learning
-- **+17.76%** over VGG-16
-- **+29.16%** over original STL-10 baseline
-
-Key improvements:
-1. Optimized learning rate (0.0003 vs 0.001)
-2. CosineAnnealingLR scheduler
-3. Strong data augmentation
-4. Label smoothing (0.1)
-5. Custom classifier head with dropout
-
-## Model Complexity
-
-### Architecture Breakdown
-
-| Component | Parameters | Trainable | Size (MB) |
-|-----------|------------|-----------|-----------|
-| ResNet50 Backbone | 23,508,032 | No* | 89.7 |
-| Custom Classifier | 2,089,994 | Yes | 8.0 |
-| BatchNorm | 3,072 | Yes | 0.01 |
-| **Total** | **25,601,098** | **2,093,066** | **97.7** |
-
-*Partially frozen during initial training
-
-### FLOPs Analysis
-
-| Operation | FLOPs | Percentage |
-|-----------|-------|------------|
-| Convolutions | 4.1G | 95.2% |
-| Fully Connected | 156M | 3.6% |
-| Batch Normalization | 48M | 1.1% |
-| Activations | 2.1M | 0.1% |
-| **Total** | **4.31G** | **100%** |
-
-## Data Efficiency
-
-### Training Set Size Impact
-
-| Train Size | Test Accuracy | Epochs Needed |
-|------------|---------------|---------------|
-| 100% (5000) | 91.96% | 100 |
-| 50% (2500) | 88.3% | 150 |
-| 25% (1250) | 83.7% | 200 |
-| 10% (500) | 75.2% | 250 |
-
-### Data Augmentation Ablation
-
-| Augmentation | Test Accuracy | Improvement |
-|--------------|---------------|-------------|
-| Full pipeline | 91.96% | baseline |
-| No ColorJitter | 90.1% | -1.86% |
-| No RandomRotation | 89.8% | -2.16% |
-| No RandomCrop | 87.3% | -4.66% |
-| No augmentation | 82.4% | -9.56% |
-
-## Hyperparameter Sensitivity
-
-### Learning Rate
-
-| Learning Rate | Final Test Acc | Stability |
-|--------------|----------------|-----------|
-| 0.001 | 76.2% | Unstable |
-| 0.0005 | 89.1% | Moderate |
-| **0.0003** | **91.96%** | **Stable** |
-| 0.0001 | 90.2% | Very stable |
-| 0.00005 | 87.8% | Too slow |
-
-### Batch Size
-
-| Batch Size | Test Accuracy | Time/Epoch | Memory |
-|------------|---------------|------------|--------|
-| 16 | 91.2% | 145s | 2.1 GB |
-| 32 | 91.5% | 98s | 3.2 GB |
-| **64** | **91.96%** | **91s** | **5.8 GB** |
-| 128 | 91.8% | 78s | 11.2 GB |
-| 256 | 90.9% | 68s | OOM |
-
-### Dropout Rate
-
-| Dropout | Test Accuracy | Train-Test Gap |
-|---------|---------------|----------------|
-| 0.0 | 89.1% | 12.3% |
-| 0.2 | 90.8% | 9.1% |
-| **0.3-0.4** | **91.96%** | **7.1%** |
-| 0.5 | 91.1% | 6.8% |
-| 0.7 | 88.3% | 5.2% |
-
-## Robustness Analysis
-
-### Image Quality Degradation
-
-| Condition | Accuracy Drop |
-|-----------|---------------|
-| JPEG compression (quality=50) | -2.3% |
-| Gaussian blur (σ=2) | -5.1% |
-| Salt & pepper noise (5%) | -3.8% |
-| Random brightness (±20%) | -1.2% |
-| Occlusion (25% random) | -8.4% |
-
-### Cross-Dataset Generalization
-
-| Test Dataset | Accuracy | Notes |
-|--------------|----------|-------|
-| STL-10 (original) | 91.96% | Training dataset |
-| CIFAR-10 | 87.3% | Lower resolution |
-| ImageNet (subset) | 82.1% | Different distribution |
-| Custom images | 85-90% | Real-world photos |
-
-## Training Cost Analysis
-
-### Cloud Training Cost
-
-| Provider | Instance | Hours | Cost |
-|----------|----------|-------|------|
-| Google Colab | Free GPU | 2.5 | $0 |
-| Google Colab Pro | Premium GPU | 2.5 | $0.41 |
-| AWS | p3.2xlarge | 2.5 | $7.65 |
-| Azure | NC6 | 2.5 | $5.40 |
-| Lambda Labs | 1x RTX 3090 | 2.5 | $2.25 |
-
-### Energy Consumption
-
-| Hardware | Power Draw | Energy (kWh) | CO2 (kg)* |
-|----------|------------|--------------|-----------|
-| Tesla T4 | 70W | 0.175 | 0.088 |
-| RTX 3080 | 320W | 0.544 | 0.272 |
-| RTX 4090 | 450W | 0.563 | 0.281 |
-
-*Based on average US grid emissions (0.5 kg CO2/kWh)
-
-## Optimization Techniques
-
-### Applied Optimizations
-
-| Technique | Accuracy Gain | Speed Gain |
-|-----------|---------------|------------|
-| Transfer learning | +13.7% | 5x faster |
-| Label smoothing | +1.2% | - |
-| Gradient clipping | +0.8% | - |
-| CosineAnnealing LR | +2.1% | - |
-| Mixed precision | - | 1.4x faster |
-| Pin memory | - | 1.15x faster |
-
-### Potential Improvements
-
-| Technique | Expected Gain | Complexity |
-|-----------|---------------|------------|
-| AutoAugment | +1-2% | Medium |
-| Cutout/Mixup | +1-1.5% | Low |
-| EfficientNet backbone | +2-3% | High |
-| Knowledge distillation | +0.5-1% | High |
-| Test-time augmentation | +0.5-1% | Medium |
-
-## Reproducibility
-
-All benchmarks were conducted with:
-- PyTorch 2.0.1
-- CUDA 11.8
-- cuDNN 8.7.0
-- Python 3.10.11
-- Fixed random seed: 42
-
-Hardware specifications:
-- GPU: NVIDIA Tesla T4 (16GB)
-- CPU: Intel Xeon @ 2.3GHz
-- RAM: 12GB
-- Storage: NVMe SSD
-
----
-
-Last updated: October 2025
-
-For questions about benchmarks, please open an issue on GitHub.
+# Benchmarks
+
+Every number in this file is measured by code in this repository. Sources:
+
+- v1 and v0 on the official test set and external sets: [`reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json`](../reports/final_test_convnext_t160_degr_mixup_re_s42_v1.json)
+  (summary: [`release/convnext_t160_v1/evaluation_report.md`](../release/convnext_t160_v1/evaluation_report.md))
+- v0 reproduction: [`reports/baseline_original_test.json`](../reports/baseline_original_test.json)
+- Model selection (validation split only): [`EXPERIMENTS.md`](../EXPERIMENTS.md) and `experiments/<run>/val_report.json`
+
+v0 = original ResNet-50 `SmartModel` @96 px (`best_model_STL10.pt`).
+v1 = rebuilt ConvNeXt-Tiny @160 px (`convnext_t160_degr_mixup_re_s42_v1`).
+Confidence intervals are 95% bootstrap intervals.
+
+## Protocol
+
+- **Data:** the 5000 labelled STL-10 images are split once into 4500 train / 500 validation
+  ([`datasets/splits/stl10_trainval_v1.json`](../datasets/splits/stl10_trainval_v1.json), group-aware so near-duplicates
+  stay on one side). All model choices were made on the validation split, Caltech-101 OOD_VAL and synthetic images.
+- **Test:** the 8000 official test images were opened once for v1, after the recipe, checkpoint, temperature and
+  abstention threshold had been frozen in [`reports/frozen/`](../reports/frozen/). The access log is
+  [`reports/test_access_log.jsonl`](../reports/test_access_log.jsonl).
+- **v0 caveat:** the original checkpoint was selected on the test set by its author (no validation split existed), so
+  its test number is optimistic by construction.
+
+## STL-10 test set (8000 images)
+
+| Metric | v1 | v0 |
+|---|---|---|
+| Accuracy | **98.88%** [98.63–99.09] | 91.96% [91.37–92.56] |
+| Macro-F1 | 0.989 | 0.920 |
+| Top-3 accuracy | 99.96% | 97.94% |
+| NLL | 0.043 | 0.369 |
+| ECE | 0.005 ¹ | 0.064 |
+| Brier score | 0.019 | 0.135 |
+
+¹ v1 probabilities are temperature-scaled (T = 0.567, fitted on validation before the test); v0 has no temperature
+scaling. The calibration comparison is therefore asymmetric.
+
+### Per class
+
+| Class | v1 precision | v1 recall | v0 precision | v0 recall |
+|---|---|---|---|---|
+| airplane | 0.994 | 0.994 | 0.949 | 0.950 |
+| bird | 1.000 | 0.986 | 0.913 | 0.939 |
+| car | 0.995 | 0.980 | 0.948 | 0.953 |
+| cat | 0.984 | 0.974 | 0.898 | 0.851 |
+| deer | 0.994 | 0.985 | 0.961 | 0.900 |
+| dog | 0.969 | 0.989 | 0.882 | 0.841 |
+| horse | 0.993 | 0.993 | 0.918 | 0.927 |
+| monkey | 0.990 | 0.999 | 0.836 | 0.948 |
+| ship | 0.995 | 0.996 | 0.957 | 0.956 |
+| truck | 0.975 | 0.993 | 0.945 | 0.931 |
+
+## Robustness (corrupted copies of the test set)
+
+| Corruption family | v1 | v0 |
+|---|---|---|
+| Blur | 95.3% | 49.3% |
+| Noise | 93.5% | 69.8% |
+| Occlusion | 92.1% | 54.5% |
+| Low resolution | 93.5% | 45.3% |
+| Geometry | 90.6% | 55.1% |
+| Lighting | 98.4% | 87.3% |
+| **Mean over all corrupted copies** | **94.4%** | 68.1% |
+
+Remaining v1 weak spots: vertical flip 82%, 50% occlusion 88%, JPEG quality 10 89%. Per-corruption values are under
+`robustness_test` in the final test report.
+
+## Generalisation to other datasets (mapped classes only)
+
+| Set | v1 | v0 |
+|---|---|---|
+| CIFAR-10, 9 classes (no "monkey"), 9000 images upscaled from 32 px | **91.2%** [90.6–91.8] | 33.2% [32.2–34.1] |
+| Caltech-101 images of STL-10 classes, 1528 | **96.6%** [95.7–97.4] | 82.3% [80.3–84.2] |
+| Imagewoof dog breeds → "dog", 3929 | **95.7%** [95.0–96.4] | 63.9% [62.5–65.4] |
+
+## Out-of-distribution detection (AUROC / FPR at 95% TPR)
+
+| OOD set | v1 MSP | v1 energy | v1 Mahalanobis | v0 MSP | v0 energy |
+|---|---|---|---|---|---|
+| Caltech-101 OOD_TEST (categories never used for selection) | 0.995 / 1.7% | 0.998 / 1.1% | **0.999 / 0.0%** | 0.695 / 64.6% | 0.688 / 61.6% |
+| Synthetic: 200 uniform-noise + 100 solid-colour images | 0.999 / 0.0% | 1.000 / 0.0% | 0.970 / 0.3% | 0.804 / 75.3% | 0.821 / 74.3% |
+
+### Abstention at the frozen threshold (v1, Mahalanobis, 95% validation coverage)
+
+| | Value |
+|---|---|
+| STL-10 test images answered | 95.4% |
+| Accuracy on answered images | 99.55% |
+| Caltech OOD_TEST images accepted | 0.0% |
+| Synthetic OOD images accepted | 0.67% |
+
+## Cost
+
+| | v1 | v0 |
+|---|---|---|
+| Parameters | 27.8 M | 24.7 M |
+| Input size | 160×160 | 96×96 |
+| Latency, batch 1 | 6.9 ms (one T4, fp16) | 21.3 ms (CPU, 4 threads) ² |
+| Latency, batch 64 | 52.1 ms (one T4, fp16) | — |
+| Training | ~7 min per run on 2× T4, 15–26 epochs with early stopping | not reproducible (training script not in the repository) |
+
+² Measured on different hardware than v1 (see [`reports/MODEL_AUDIT_REPORT.md`](../reports/MODEL_AUDIT_REPORT.md)); not
+directly comparable.
+
+## How v1 was chosen (validation split, 500 images)
+
+Validation accuracy saturates near 99% for every pretrained candidate (95% CI ≈ ±1–2 pp), so ties were broken by
+robustness, calibration and OOD detection over three seeds. Main steps (full table in [`EXPERIMENTS.md`](../EXPERIMENTS.md)):
+
+| Step | Finding |
+|---|---|
+| A0 original recipe, val-selected | 91.2% val, consistent with v0's 92.0% test, so the split is a sane proxy |
+| A/B ResNet-50 new pipeline at 96/160/224 px | 160 px best robustness (0.878); chosen resolution |
+| C backbones at 160 px | ConvNeXt-Tiny best (val 99.0–99.2%, robustness 0.928–0.934 over 3 seeds); training from scratch 73.4% |
+| D augmentation ablations | synthetic degradations help noise / low-resolution; MixUp helps raw calibration; others within seed noise |
+| E FixMatch on 100k unlabelled images | rejected: softmax OOD detection degrades (Caltech MSP AUROC 0.898) |
+| F/G combinations, 3 seeds | degradations + MixUp + RandomErasing chosen: robustness 0.941–0.947, val ECE 0.041–0.054 |

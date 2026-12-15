@@ -1,0 +1,70 @@
+{
+ "world_size": 2,
+ "device_count": 2,
+ "devices": [
+  {
+   "name": "Tesla T4",
+   "mem_GB": 14.56219482421875
+  },
+  {
+   "name": "Tesla T4",
+   "mem_GB": 14.56219482421875
+  }
+ ],
+ "torch": "2.11.0+cu130",
+ "cuda": "13.0",
+ "cudnn": 92700,
+ "ddp_param_max_abs_diff_after_3_steps": 0.0,
+ "dataloader": {
+  "96": 759.8312287882519,
+  "160": 473.4270042488921,
+  "224": 312.4011413737683
+ },
+ "train_step": {
+  "resnet50@96": {
+   "global_img_per_s": 2351.3720598592167,
+   "step_ms": 54.436302185058594,
+   "peak_mem_GB_rank0": 1.2053532600402832
+  },
+  "resnet50@160": {
+   "global_img_per_s": 1104.6343220187284,
+   "step_ms": 115.87545077006021,
+   "peak_mem_GB_rank0": 2.0606045722961426
+  },
+  "resnet50@224": {
+   "global_img_per_s": 604.2127604404259,
+   "step_ms": 211.84590657552081,
+   "peak_mem_GB_rank0": 3.3689656257629395
+  },
+  "efficientnet_v2_s@96": {
+   "global_img_per_s": 1078.0387426898628,
+   "step_ms": 118.73413721720377,
+   "peak_mem_GB_rank0": 1.5794973373413086
+  },
+  "efficientnet_v2_s@160": {
+   "global_img_per_s": 821.549804264986,
+   "step_ms": 155.8030923207601,
+   "peak_mem_GB_rank0": 3.0861024856567383
+  },
+  "efficientnet_v2_s@224": {
+   "global_img_per_s": 457.56584395997413,
+   "step_ms": 279.74116007486975,
+   "peak_mem_GB_rank0": 5.353283882141113
+  },
+  "convnext_tiny@96": {
+   "global_img_per_s": 1511.3508400664518,
+   "step_ms": 84.69244639078775,
+   "peak_mem_GB_rank0": 1.5167646408081055
+  },
+  "convnext_tiny@160": {
+   "global_img_per_s": 642.24565522615,
+   "step_ms": 199.30068651835123,
+   "peak_mem_GB_rank0": 2.7985901832580566
+  },
+  "convnext_tiny@224": {
+   "global_img_per_s": 387.2680319860764,
+   "step_ms": 330.5204391479492,
+   "peak_mem_GB_rank0": 4.570192813873291
+  }
+ }
+}
