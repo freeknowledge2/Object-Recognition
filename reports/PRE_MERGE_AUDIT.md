@@ -225,3 +225,19 @@ Commit `d1e9163f929e3b5a790e50e4538c4ac806d68d9f` („Docs: professional GitHub 
 
 **Końcowa rekomendacja: MERGE** gałęzi w stanie zawierającym `d1e9163` i ten raport, po akceptacji przez właściciela
 otwartych punktów 2–5. Ten audyt niczego nie scala.
+
+## Końcowa kontrola przed merge (2026-12-15, po zatwierdzeniu kierunku MERGE przez właściciela)
+
+Stan sprawdzony: gałąź na `f17ed71`, świeży clone + `git lfs pull`. Ten raport jest następnym commitem i zmienia tylko ten plik.
+
+| # | Kontrola | Wynik |
+|---|---|---|
+| 1 | `d1e9163` i `28661aa` są w PR | **PASS**: lista commitów PR z API GitHub = 16 pierwotnych + `d1e9163`, `28661aa`, `f17ed71` |
+| 2 | Dokumentacja bez nieistniejących ścieżek i niepotwierdzonych wyników | **PASS**: wszystkie względne linki we wszystkich `.md` działają. Ścieżki w backtickach, których nie ma w repo, to: wagi v1 i pliki runów (`best_model.pt`, `best.pt`, `last.pt`) opisane jako niedystrybuowane lub generowane, `kaggle.json` w zakazach commitowania, usunięte pliki wymienione w `CHANGELOG.md` oraz odwołania historyczne w raportach audytów (wyjaśnione w `reports/README.md`). Dawne twierdzenia (CIFAR-10 87.3%, „Literature Average”, „state-of-the-art”, 99.08%, 2.5 h) nie występują w dokumentacji użytkowej. Jedyne „87.3%” to zmierzona dokładność v0 przy korupcjach oświetlenia. |
+| 3 | Domyślna nazwa konta Kaggle usunięta z `kaggle/job.py` | **PASS** (`f17ed71`): `--user` bierze wartość z `KAGGLE_USERNAME`, a bez niej skrypt kończy się błędem użycia (exit 2). Sprawdzone `--dry`: bez obu → błąd, `KAGGLE_USERNAME=envuser` → `envuser/or-t`, `--user cliuser` → `cliuser/or-t`. Nazwa nadal występuje w starszej historii Git (bez przepisywania historii) i w nagłówku §10 `reports/FINAL_RELEASE_AUDIT.md`. |
+| 4 | Wagi v1 i dataset Kaggle nieopublikowane | **PASS**: żaden commit nie zawiera `best_model.pt`; po `27b48d9` nie ma blobów > 100 KB; nie wykonywano żadnych operacji na Kaggle |
+| 5 | Brak zmian wag, checkpointów, konfiguracji treningu, wyników eksperymentów | **PASS**: `git diff 27b48d9..f17ed71` dotyka tylko 16 plików `.md` i `kaggle/job.py`; zero zmian w `*.pt`, `*.yaml`, `*.json`, `*.jsonl`, `*.csv`, `*.npz`, `configs/`, `experiments/`, `checkpoints/`, `release/convnext_t160_v1/`. LFS: `fsck OK`, oba pliki `f49f4304…` |
+| 6 | Status testów | **PASS**: czysty venv: 15 passed, 3 skipped; z `STL10_DIR` i `RELEASE_WEIGHTS`: 18 passed |
+| 7 | Brak niezamierzonych zmian w PR | **PASS**: PR względem `main`: 253 pliki (244 A, 9 M, 0 D); względem audytowanego `27b48d9` doszło 17 plików z punktu 5, wszystkie zamierzone. `main` nadal `3a1b38d` |
+
+**Status: PR #1 jest gotowy do MERGE.** Merge wymaga osobnej zgody właściciela.
