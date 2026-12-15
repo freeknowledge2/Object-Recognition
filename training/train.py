@@ -6,7 +6,7 @@
 Model selection uses the 500-image validation split only. The official test set is never loaded here.
 """
 from __future__ import annotations
-import argparse, csv, json, math, os, random, time, copy
+import argparse, csv, datetime, json, math, os, random, time, copy
 from pathlib import Path
 import numpy as np, torch, torch.distributed as dist, yaml
 from torch.utils.data import DataLoader, DistributedSampler
@@ -47,7 +47,9 @@ def seed_all(seed, rank=0):
 
 def setup_dist():
     if "WORLD_SIZE" in os.environ and int(os.environ["WORLD_SIZE"]) > 1:
-        dist.init_process_group("nccl" if torch.cuda.is_available() else "gloo")
+        # rank 0 may stream the 2.6 GB archive (unlabelled split) before the first barrier: the default
+        # 10 min store timeout killed run E v1 on Kaggle, so allow 1 h.
+        dist.init_process_group("nccl" if torch.cuda.is_available() else "gloo", timeout=datetime.timedelta(hours=1))
         rank, world = dist.get_rank(), dist.get_world_size(); local = int(os.environ.get("LOCAL_RANK", 0))
         if torch.cuda.is_available(): torch.cuda.set_device(local)
         return rank, world, local
