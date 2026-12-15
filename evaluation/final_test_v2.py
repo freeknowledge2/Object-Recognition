@@ -76,6 +76,8 @@ def main():
     m1, tf1, maha1, sha1 = load_frozen(man1, a.v1_run, dev)
     _log({"time": datetime.datetime.utcnow().isoformat() + "Z", "manifest_id": man["id"], "status": "started", "sha": sha2,
           "also_scored": {man1["id"]: sha1, "original": "checkpoints/baseline_original.pt"}, "sets": "stl10_test+externals+openimages_test"})
+    from evaluation.reproduce_baseline import ORIG_SHA, CKPT
+    if _sha(CKPT) != ORIG_SHA: raise SystemExit("original checkpoint hash differs")
     om = SmartModel(); om.load_state_dict(torch.load(stl10.REPO_ROOT / "checkpoints/baseline_original.pt", map_location="cpu", weights_only=False)["model"])
     om.to(dev).eval(); om.features = lambda x: x; p = LEGACY_PREPROCESS; tf0 = eval_transform(96, p["mean"], p["std"], "squash")
     rep = {"manifest": man, "v1_manifest_id": man1["id"], "models": {}}

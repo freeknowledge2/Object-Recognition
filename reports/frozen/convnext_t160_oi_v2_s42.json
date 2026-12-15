@@ -1,0 +1,21 @@
+{
+ "id": "convnext_t160_oi_v2_s42",
+ "run_dir": "/kaggle/temp/frozen_v2",
+ "source_run": "experiments/N1_oi_improved (Kaggle or-v2-n1)",
+ "checkpoint_sha256": "73b06369b71faded0cada8ee0703bf7079f85c31e76f719c06ac6d7344f618a8",
+ "config": "configs/v2_oi_improved.yaml seed=42 (data: STL-10 train 4500 + Open Images crops 83,549 after dedup)",
+ "trained_at_commit": "f36ee41da8898debe8021b5776d762410ba1c9d5",
+ "temperature": 0.6636722826804665,
+ "ood_score": "mahalanobis",
+ "ood_threshold": -3800.269274242058,
+ "threshold_rule": "95% coverage of in-distribution STL-10 val images (validate.py, val + Caltech OOD_VAL only), same rule as v1",
+ "selection_rule": "recipe N1 chosen over N0 on validation only (STL-10 val, OI val balanced acc, robustness_val, NLL); checkpoint = seed 42, fixed in advance (seeds 1/2 only confirm the recipe)",
+ "val_summary": {
+  "accuracy": 0.992,
+  "oi_val_bal_acc": 0.9933326002278025,
+  "ece_at_T": 0.007859620928764344,
+  "mean_corrupted_acc": 0.9512,
+  "best_epoch": 7
+ },
+ "created": "2026-12-15T18:56:20.305951+00:00"
+}
