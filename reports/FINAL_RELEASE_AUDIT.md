@@ -168,8 +168,8 @@ Przepis jest ten sam, różni się tylko seed. Wyniki są **wyłącznie na walid
 | 2 | 0,994 [0,986–1,000] | 0,994 | 0,030 | 0,044 / 0,005 | 0,013 | 0,604 | 0,945 | 0,990 / 3,8% | 0,999 / 0,26% | 16 |
 
 - **[Z]** Rozrzut accuracy wynosi 0,4 pp (2 obrazy z 500), a rozrzut odporności 0,6 pp. Seed 42 jest najlepszy w odporności, ale wybrano go regułą zapisaną przed analizą („seed 42 wybranego przepisu”), a nie po wynikach.
-- **[Z]** Wydany model daje się odtworzyć niezależnie. `release/build_release.py` na CPU (inny sprzęt i inna wersja torch niż trening na Kaggle) odtworzył dokładnie val accuracy 0,994 i coverage 0,950 (`release_check.json`).
-- **[W]** Brak testu dla seedów 1 i 2 oznacza, że wariancji między seedami na teście nie znamy. Na walidacji jest mała, a [W] na teście spodziewamy się podobnej skali (±0,2–0,3 pp).
+- **[Z]** `release/build_release.py` na CPU (inny sprzęt i inna wersja torch niż trening na Kaggle) odtworzył te same wartości zagregowane: val accuracy 0,994 i coverage 0,950 (`release_check.json`). Nie porównywano predykcji obraz po obrazie.
+- **[W]** Brak testu dla seedów 1 i 2 oznacza, że wariancji między seedami na teście nie znamy. Na walidacji accuracy mieści się w zakresie 99,0–99,4% (rozpiętość 0,4 pp, czyli 2 obrazy z 500), a odporność w zakresie 94,1–94,7% (0,6 pp). Nie ma podstaw, by przenosić tę skalę na test.
 
 ## 9. Kompletność model card, preprocessingu, konfiguracji i instrukcji inferencji
 
@@ -218,7 +218,8 @@ Przepis jest ten sam, różni się tylko seed. Wyniki są **wyłącznie na walid
 - OOD: 1400 obrazów Caltech OOD_TEST i 300 syntetycznych; próg wyznaczony wyłącznie na walidacji; 0/1400 obrazów OOD z Caltech przyjętych.
 - Coverage 95,41% i selective accuracy 99,55% policzono na niezależnym teście.
 - Kalibracja: ECE 0,005, NLL 0,043, Brier 0,019 (T z walidacji).
-- Trzy seedy na walidacji mieszczą się w przedziałach ±0,2 pp dla accuracy i ±0,3 pp dla odporności. Wydany model daje się odtworzyć bit w bit na walidacji.
+- Trzy seedy na walidacji: accuracy w zakresie 99,0–99,4% (rozpiętość 0,4 pp), odporność w zakresie 94,1–94,7% (0,6 pp).
+- Odtworzenie wydanego modelu: tensory `best_model.pt` są identyczne (`torch.equal`) z wagami zamrożonego checkpointu. Ewaluacja na CPU (inny sprzęt i inna wersja torch niż na Kaggle) dała tę samą val accuracy (0,994, czyli 497/500) i to samo pokrycie przy progu (0,950, czyli 475/500) co przy zamrożeniu. **Nie porównywano** logitów, prawdopodobieństw ani predykcji obraz po obrazie, więc nie twierdzę, że wyniki są identyczne bit w bit.
 - Dataset Kaggle jest prywatny i nie zawiera sekretów.
 
 ### Ograniczenia metodologiczne
@@ -252,3 +253,16 @@ Przed scaleniem zalecam poprawki tylko w dokumentacji (bez zmian w wagach, konfi
 - dopisanie w README sposobu pobrania wag.
 
 Punkty 3–7 nie blokują scalenia kodu, ale powinny być zamknięte przed publicznym ogłoszeniem modelu.
+
+---
+
+## Status poprawek (dopisane 2026-12-15, po zatwierdzeniu przez właściciela)
+
+Tylko dokumentacja; wagi, checkpointy, konfiguracje, próg OOD i kod modelu pozostały bez zmian. Test STL-10 nie był uruchamiany ponownie.
+
+- §9, błąd 1: w `evaluation_report.md` poprawiono opis syntetycznego OOD (200 obrazów szumu jednostajnego i 100 jednolitych kolorów). Słowo „textures” usunięto.
+- §9, błąd 2: w `evaluation_report.md` oznaczono porównanie ECE/NLL/Brier jako asymetryczne (T = 0,567 wobec braku skalowania).
+- Model card: dodano datę, kontakt (GitHub repozytorium), pochodzenie wag (`IMAGENET1K_V1`) oraz rozdzielony status licencji. Status prawny wag po fine-tuningu oznaczono jako **wymagający weryfikacji prawnej**.
+- README: dodano informację, że wag nowego modelu nie ma w repozytorium, oraz opis, co da się uruchomić bez nich.
+- W tym raporcie poprawiono opis rozrzutu seedów (zakres 99,0–99,4%) i opis odtworzenia modelu (zamiast „bit w bit”).
+- Kopie plików w `/mnt/project-files/object-recognition-rebuild/release_v1/` sprzed tych poprawek nie zostały nadpisane. Aktualna wersja dokumentacji znajduje się na gałęzi.

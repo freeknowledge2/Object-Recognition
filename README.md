@@ -24,6 +24,35 @@ This project implements a state-of-the-art image classifier capable of recognizi
 - **Dataset**: STL-10 (5,000 training images, 8,000 test images)
 - **Training Time**: ~2.5 hours on GPU (100 epochs)
 
+## Rebuilt model v1 (ConvNeXt-Tiny @160) — weights not included
+
+The `experiment/model-rebuild` work adds a retrained classifier, evaluated once on the official STL-10 test set after it was
+frozen: **98.88%** [98.63–99.09] vs **91.96%** for the original model on the same 8000 images. Details and caveats
+(including likely overlap between STL-10 and ImageNet pretraining) are in
+[`release/convnext_t160_v1/evaluation_report.md`](release/convnext_t160_v1/evaluation_report.md),
+[`release/convnext_t160_v1/model_card.md`](release/convnext_t160_v1/model_card.md) and
+[`reports/FINAL_RELEASE_AUDIT.md`](reports/FINAL_RELEASE_AUDIT.md).
+
+**The weights of the new model (`best_model.pt`) are currently NOT included in this repository and are not published
+anywhere.** How they will be distributed has not been decided yet, and their licence status requires legal review (see
+the model card). `release/convnext_t160_v1/` contains only the configuration, preprocessing, class mapping, OOD statistics
+and documentation. Do not look for a download link: none exists yet.
+
+What you can run without the new weights:
+
+- **Original model (GUI / CLI below):** its weights `best_model_STL10.pt` are stored with Git LFS. After cloning run
+  `git lfs install && git lfs pull`, then use `gui_classifier.py` or `predict_simple.py` as described in *Usage*.
+- **Tests:** `pip install -r requirements-release.txt && pytest -q tests`. Tests that need the new weights are skipped
+  automatically (they run only when `RELEASE_WEIGHTS=/path/to/best_model.pt` is set).
+- **Retraining the recipe** (GPU recommended; downloads STL-10, about 2.6 GB archive):
+  `python -m training.train_ddp --config configs/convnext_degrade.yaml --data <stl10_dir> --set aug.mixup=0.2 aug.random_erasing=0.25 seed=42 --out <run_dir>`
+  followed by `python -m training.validate --run <run_dir> --data <stl10_dir>`. The release was trained on 2 GPUs × 64 images
+  per GPU; a different GPU count changes the effective batch size. A retrained checkpoint is a new model:
+  its hash will differ from the frozen release, so `release.build_release` (which checks the frozen hash) will refuse it, and
+  its results must not be reported as the released model's.
+- **Inference with the released model** (`python -m release.predict --model-dir <dir> image.jpg`) needs `best_model.pt`
+  in `<dir>` together with the files from `release/convnext_t160_v1/`; it is usable only once the weights are distributed.
+
 ## Features
 
 - **GUI Application**: Easy-to-use graphical interface for image classification
