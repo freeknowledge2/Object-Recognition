@@ -109,6 +109,6 @@ if __name__ == "__main__":
     d = sp.add_parser("dedup"); d.add_argument("--root", required=True); d.add_argument("--stl", required=True)
     d.add_argument("--thr", type=float, default=0.90); d.add_argument("--size", type=int, default=128)
     d.add_argument("--top", type=int, default=40); d.add_argument("--workers", type=int, default=4)
-    d.add_argument("--pairs", default="reports/v2_dedup_top_pairs.json")
+    d.add_argument("--pairs", default="reports/v2/dedup_top_pairs.json")
     a = ap.parse_args()
     if a.cmd == "dedup": _dedup(a)

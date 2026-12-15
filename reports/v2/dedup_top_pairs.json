@@ -1,0 +1,1402 @@
+[
+ {
+  "query": "train/dog/574417a6c407893f_59207.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 7058,
+  "ref_path": null,
+  "cos": 0.9772524833679199
+ },
+ {
+  "query": "train/bird/cae3dc5a27469f71_22485.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.976452112197876
+ },
+ {
+  "query": "train/bird/ebc7051a0bec9e7e_22310.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9759056568145752
+ },
+ {
+  "query": "train/monkey/3857a755bfecbf76_72388.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1083,
+  "ref_path": null,
+  "cos": 0.9756903648376465
+ },
+ {
+  "query": "train/bird/9c14bcc2692f46e2_21098.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3144,
+  "ref_path": null,
+  "cos": 0.9723819494247437
+ },
+ {
+  "query": "train/deer/d746636aed14a5f0_52320.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2701,
+  "ref_path": null,
+  "cos": 0.9718954563140869
+ },
+ {
+  "query": "train/monkey/253011600eb5098d_73815.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5813,
+  "ref_path": null,
+  "cos": 0.967854380607605
+ },
+ {
+  "query": "train/bird/4de20a203cca0415_24764.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2320,
+  "ref_path": null,
+  "cos": 0.9660947322845459
+ },
+ {
+  "query": "train/bird/cae3dc5a27469f71_22486.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9652293920516968
+ },
+ {
+  "query": "train/bird/2c85c530b62d1516_21300.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9651392698287964
+ },
+ {
+  "query": "train/bird/0a55e70c8ffe7594_26644.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5560,
+  "ref_path": null,
+  "cos": 0.9637836813926697
+ },
+ {
+  "query": "train/bird/954566dcc546f156_27022.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3144,
+  "ref_path": null,
+  "cos": 0.9634451866149902
+ },
+ {
+  "query": "train/bird/fd5860bda0401b83_20157.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9632142186164856
+ },
+ {
+  "query": "train/bird/d27bce9f83c0a372_21374.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9631639719009399
+ },
+ {
+  "query": "train/bird/1f506a2e21b44903_20215.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3144,
+  "ref_path": null,
+  "cos": 0.9625706672668457
+ },
+ {
+  "query": "train/bird/da8d7c7320de8b5c_27534.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9622070789337158
+ },
+ {
+  "query": "train/monkey/02912d84b83cacc5_74292.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 6374,
+  "ref_path": null,
+  "cos": 0.961900532245636
+ },
+ {
+  "query": "train/bird/5cfc8bff0372ee02_27407.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9616512060165405
+ },
+ {
+  "query": "train/bird/8c828b6f97787ce8_24942.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 598,
+  "ref_path": null,
+  "cos": 0.9605666995048523
+ },
+ {
+  "query": "train/bird/689803de8f542f83_23021.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 598,
+  "ref_path": null,
+  "cos": 0.9605125784873962
+ },
+ {
+  "query": "train/bird/402e55b8402de6a7_18451.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9603352546691895
+ },
+ {
+  "query": "train/bird/4bab8b9d30673091_18074.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 6328,
+  "ref_path": null,
+  "cos": 0.9601650238037109
+ },
+ {
+  "query": "train/monkey/19ea11c9f312a255_73983.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 7778,
+  "ref_path": null,
+  "cos": 0.9598638415336609
+ },
+ {
+  "query": "train/bird/c09503695b152cd4_18206.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1279,
+  "ref_path": null,
+  "cos": 0.9597262144088745
+ },
+ {
+  "query": "train/bird/8a07c3cf9746db3b_18773.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5560,
+  "ref_path": null,
+  "cos": 0.9590743184089661
+ },
+ {
+  "query": "train/bird/d27bce9f83c0a372_21373.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9587365984916687
+ },
+ {
+  "query": "train/bird/4f365d91b6a868a4_22581.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3358,
+  "ref_path": null,
+  "cos": 0.958669126033783
+ },
+ {
+  "query": "train/bird/aa37c30bec63993a_23624.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 7885,
+  "ref_path": null,
+  "cos": 0.9586410522460938
+ },
+ {
+  "query": "train/bird/ced98d883b0d99cd_24571.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9585478901863098
+ },
+ {
+  "query": "train/bird/82ce9162b4d2a440_22060.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.958532452583313
+ },
+ {
+  "query": "train/bird/15131ab425f01747_23491.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9584992527961731
+ },
+ {
+  "query": "train/monkey/29779b40906b46b9_72916.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 141,
+  "ref_path": null,
+  "cos": 0.9583524465560913
+ },
+ {
+  "query": "train/bird/0be39a344a1d79a7_27011.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9580570459365845
+ },
+ {
+  "query": "train/bird/e45925d36f7aeef0_27395.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9572533965110779
+ },
+ {
+  "query": "train/monkey/04566819a6027686_73920.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3140,
+  "ref_path": null,
+  "cos": 0.9570521116256714
+ },
+ {
+  "query": "train/bird/751d1c4c87f6b186_26264.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5560,
+  "ref_path": null,
+  "cos": 0.9563975930213928
+ },
+ {
+  "query": "train/ship/0faa55575fc20d80_76050.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3976,
+  "ref_path": null,
+  "cos": 0.9563454985618591
+ },
+ {
+  "query": "train/bird/d6acd92855a05cc2_23948.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1986,
+  "ref_path": null,
+  "cos": 0.9563255906105042
+ },
+ {
+  "query": "train/bird/e815a961dcbbe194_24344.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5560,
+  "ref_path": null,
+  "cos": 0.9561202526092529
+ },
+ {
+  "query": "train/monkey/023b7e08392b9d0e_73928.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1681,
+  "ref_path": null,
+  "cos": 0.9559038877487183
+ },
+ {
+  "query": "validation/monkey/83627da213d86468_93365.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5813,
+  "ref_path": null,
+  "cos": 0.9733707308769226
+ },
+ {
+  "query": "validation/bird/6c26b14e9f005ee3_91879.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5736,
+  "ref_path": null,
+  "cos": 0.9719538688659668
+ },
+ {
+  "query": "validation/cat/8a91814cf0657676_92483.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3261,
+  "ref_path": null,
+  "cos": 0.9548647999763489
+ },
+ {
+  "query": "validation/horse/aca1f97a74701d64_93249.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2796,
+  "ref_path": null,
+  "cos": 0.9545544981956482
+ },
+ {
+  "query": "validation/monkey/c87119e80bfc919a_93434.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 141,
+  "ref_path": null,
+  "cos": 0.9538742303848267
+ },
+ {
+  "query": "validation/monkey/fc100d5aceefe302_93359.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2567,
+  "ref_path": null,
+  "cos": 0.9489864110946655
+ },
+ {
+  "query": "validation/monkey/08ba379bdd9b7a70_93470.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 7089,
+  "ref_path": null,
+  "cos": 0.9486834406852722
+ },
+ {
+  "query": "validation/monkey/aac5461b594b37ff_93380.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5770,
+  "ref_path": null,
+  "cos": 0.9466081857681274
+ },
+ {
+  "query": "validation/monkey/b8e1821a0c3868fb_93450.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1087,
+  "ref_path": null,
+  "cos": 0.9458035230636597
+ },
+ {
+  "query": "validation/monkey/cf95013f47cf58bb_93367.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 141,
+  "ref_path": null,
+  "cos": 0.9447898268699646
+ },
+ {
+  "query": "validation/monkey/74c4693306f67175_93461.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4250,
+  "ref_path": null,
+  "cos": 0.9438506960868835
+ },
+ {
+  "query": "validation/monkey/e746664ecedf0d63_93345.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5200,
+  "ref_path": null,
+  "cos": 0.9413008093833923
+ },
+ {
+  "query": "validation/monkey/085ba7d24472ff35_93427.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 620,
+  "ref_path": null,
+  "cos": 0.9412906765937805
+ },
+ {
+  "query": "validation/bird/1984e7726f08e72d_91866.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5892,
+  "ref_path": null,
+  "cos": 0.9386194348335266
+ },
+ {
+  "query": "validation/bird/cc627ec7e5dbbb6e_91862.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4395,
+  "ref_path": null,
+  "cos": 0.9372283220291138
+ },
+ {
+  "query": "validation/monkey/a937196828de013a_93422.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 141,
+  "ref_path": null,
+  "cos": 0.9326297640800476
+ },
+ {
+  "query": "validation/ship/b8c2aec8b4b63d53_93600.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4876,
+  "ref_path": null,
+  "cos": 0.9326073527336121
+ },
+ {
+  "query": "validation/bird/6a6759c2f8f5dab5_92124.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2441,
+  "ref_path": null,
+  "cos": 0.9320961236953735
+ },
+ {
+  "query": "validation/monkey/d8f1cb43bf7f8beb_93409.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1087,
+  "ref_path": null,
+  "cos": 0.9315494298934937
+ },
+ {
+  "query": "validation/horse/14f8f7fe6121ce8c_93277.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 2811,
+  "ref_path": null,
+  "cos": 0.9301345944404602
+ },
+ {
+  "query": "validation/monkey/b6749cd8c9098b69_93440.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4280,
+  "ref_path": null,
+  "cos": 0.9297508597373962
+ },
+ {
+  "query": "validation/monkey/6d01260994a154bd_93418.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 141,
+  "ref_path": null,
+  "cos": 0.928807258605957
+ },
+ {
+  "query": "validation/horse/966932589f391d30_93241.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 31,
+  "ref_path": null,
+  "cos": 0.9278801679611206
+ },
+ {
+  "query": "validation/bird/3048d41cb7f55565_91939.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 6880,
+  "ref_path": null,
+  "cos": 0.9278773069381714
+ },
+ {
+  "query": "validation/bird/d32bbcdf514946aa_91910.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4395,
+  "ref_path": null,
+  "cos": 0.9277574419975281
+ },
+ {
+  "query": "validation/ship/f64a2bec04040d0d_93552.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3976,
+  "ref_path": null,
+  "cos": 0.9260609149932861
+ },
+ {
+  "query": "validation/monkey/a319626d15b828fb_93403.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 918,
+  "ref_path": null,
+  "cos": 0.9249427914619446
+ },
+ {
+  "query": "validation/airplane/bedc6631a0e48ad7_91562.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5625,
+  "ref_path": null,
+  "cos": 0.9235668778419495
+ },
+ {
+  "query": "validation/horse/2c4683b139ff1685_93255.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 6582,
+  "ref_path": null,
+  "cos": 0.9230561852455139
+ },
+ {
+  "query": "validation/monkey/2e5bd18f07239ca4_93471.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1087,
+  "ref_path": null,
+  "cos": 0.9228177666664124
+ },
+ {
+  "query": "validation/horse/71d4905fad74916e_93162.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4295,
+  "ref_path": null,
+  "cos": 0.9225564002990723
+ },
+ {
+  "query": "validation/horse/f98a01e056b70647_93125.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 6582,
+  "ref_path": null,
+  "cos": 0.9225519895553589
+ },
+ {
+  "query": "validation/monkey/1a7d26d451870470_93494.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 3192,
+  "ref_path": null,
+  "cos": 0.9218370914459229
+ },
+ {
+  "query": "validation/monkey/c69d62d6f90c0894_93425.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1087,
+  "ref_path": null,
+  "cos": 0.9199260473251343
+ },
+ {
+  "query": "validation/horse/a2e84350712351b7_93189.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 7962,
+  "ref_path": null,
+  "cos": 0.9191936254501343
+ },
+ {
+  "query": "validation/monkey/180c3684e7850f65_93475.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 859,
+  "ref_path": null,
+  "cos": 0.9178833961486816
+ },
+ {
+  "query": "validation/dog/9bd423a48a11f8bb_92872.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 4830,
+  "ref_path": null,
+  "cos": 0.9158318638801575
+ },
+ {
+  "query": "validation/monkey/58189d27320dc344_93402.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 395,
+  "ref_path": null,
+  "cos": 0.915388822555542
+ },
+ {
+  "query": "validation/monkey/6e916f5aa95205e6_93372.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 5697,
+  "ref_path": null,
+  "cos": 0.9145204424858093
+ },
+ {
+  "query": "validation/monkey/c6c69f5252905776_93412.jpg",
+  "ref_set": "stl_test",
+  "ref_index": 1087,
+  "ref_path": null,
+  "cos": 0.9139541387557983
+ },
+ {
+  "query": "train/ship/918a260588a2deda_84797.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3886,
+  "ref_path": "test/ship/56eda2cd94a289f4_4141.jpg",
+  "cos": 0.9908053874969482
+ },
+ {
+  "query": "train/ship/9a0d4f911419727c_79832.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9894682168960571
+ },
+ {
+  "query": "train/ship/5049529fa5870366_74505.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9872060418128967
+ },
+ {
+  "query": "train/ship/31df262bb668f255_79896.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9865282773971558
+ },
+ {
+  "query": "train/ship/594d14780963e61d_77574.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.98580002784729
+ },
+ {
+  "query": "train/ship/594d14780963e61d_77575.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9853907227516174
+ },
+ {
+  "query": "train/ship/5049529fa5870366_74504.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9852116703987122
+ },
+ {
+  "query": "train/ship/51a815e24f25d8e1_84013.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9850467443466187
+ },
+ {
+  "query": "train/ship/53e1a1c7602d87c7_79966.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9849979877471924
+ },
+ {
+  "query": "train/ship/b5b0d56543366ad5_75574.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3741,
+  "ref_path": "test/ship/0fed579211e2843b_3967.jpg",
+  "cos": 0.9834887385368347
+ },
+ {
+  "query": "train/ship/2f6ae43d215c0524_86064.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3980,
+  "ref_path": "test/ship/8950a78f91515abc_4052.jpg",
+  "cos": 0.9829896688461304
+ },
+ {
+  "query": "train/ship/dab7e2075f656a62_84066.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9828782081604004
+ },
+ {
+  "query": "train/ship/52676ccf4796fdb3_86263.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9823684692382812
+ },
+ {
+  "query": "train/ship/34a434c1028df613_84662.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3980,
+  "ref_path": "test/ship/8950a78f91515abc_4052.jpg",
+  "cos": 0.9822767376899719
+ },
+ {
+  "query": "train/ship/4ca8fc300d954c45_77881.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9817572832107544
+ },
+ {
+  "query": "train/ship/cbf3d2b95e38264f_81714.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9815406799316406
+ },
+ {
+  "query": "train/ship/58a37d0e06f7e8ef_81309.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9810473918914795
+ },
+ {
+  "query": "train/bird/bf941452fcbba1d8_21321.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 723,
+  "ref_path": "test/bird/6c6fd62f3906e988_641.jpg",
+  "cos": 0.9810156226158142
+ },
+ {
+  "query": "train/ship/2a003bf2d9cf2b89_77108.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9807795286178589
+ },
+ {
+  "query": "train/ship/06f2e5d3e2ff0bb2_82295.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9804688692092896
+ },
+ {
+  "query": "train/ship/310294a15fbad91a_79691.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9803454279899597
+ },
+ {
+  "query": "train/ship/a5aaac8dba904bae_76268.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9803028106689453
+ },
+ {
+  "query": "train/ship/7c7f1147a6a02047_85773.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9801642298698425
+ },
+ {
+  "query": "train/ship/4b00a9a909ffa744_78446.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9799537062644958
+ },
+ {
+  "query": "train/ship/494267c94fbb7e22_77222.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3747,
+  "ref_path": "test/ship/12ed3a8140c48ff9_3772.jpg",
+  "cos": 0.9785583019256592
+ },
+ {
+  "query": "train/ship/85716bcc305d29f7_83014.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.978515625
+ },
+ {
+  "query": "train/ship/1aefae59a0cf9fe1_83717.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9784301519393921
+ },
+ {
+  "query": "train/ship/7f382e8530955254_81965.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9782392382621765
+ },
+ {
+  "query": "train/ship/51a815e24f25d8e1_84012.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.978004515171051
+ },
+ {
+  "query": "train/ship/111240f2a1471435_79478.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9776241779327393
+ },
+ {
+  "query": "train/ship/8cdd34064af62e5c_82240.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9775649905204773
+ },
+ {
+  "query": "train/ship/11dacd492582c9d2_75728.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9772657155990601
+ },
+ {
+  "query": "train/ship/85c4ecd09fc99c2c_79217.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9772475361824036
+ },
+ {
+  "query": "train/ship/de929e3735c7437e_85959.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9769677519798279
+ },
+ {
+  "query": "train/ship/64e5195424751033_82067.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9768106937408447
+ },
+ {
+  "query": "train/ship/9f3c4ff879fc7a67_81148.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9765682220458984
+ },
+ {
+  "query": "train/ship/073225965b6a48ec_79002.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9763431549072266
+ },
+ {
+  "query": "train/ship/36faa3dffcb665f9_76006.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3875,
+  "ref_path": "test/ship/51f28f7232925084_4044.jpg",
+  "cos": 0.9749436974525452
+ },
+ {
+  "query": "train/ship/53e1a1c7602d87c7_79967.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3834,
+  "ref_path": "test/ship/3d40b17e650f1e90_4102.jpg",
+  "cos": 0.9749260544776917
+ },
+ {
+  "query": "train/bird/d6acd92855a05cc2_23948.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 510,
+  "ref_path": "test/bird/05600e8a393e3c3a_674.jpg",
+  "cos": 0.9747447967529297
+ },
+ {
+  "query": "validation/cat/c1d579234ea331cc_92552.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1883,
+  "ref_path": "test/cat/c71186eb526c51bc_1696.jpg",
+  "cos": 0.9772588014602661
+ },
+ {
+  "query": "validation/ship/f64a2bec04040d0d_93552.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3747,
+  "ref_path": "test/ship/12ed3a8140c48ff9_3772.jpg",
+  "cos": 0.9757802486419678
+ },
+ {
+  "query": "validation/bird/485ce86f48c18ec3_92107.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 723,
+  "ref_path": "test/bird/6c6fd62f3906e988_641.jpg",
+  "cos": 0.9754041433334351
+ },
+ {
+  "query": "validation/monkey/83627da213d86468_93365.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3341,
+  "ref_path": "test/monkey/1e26c476eeb473b2_3429.jpg",
+  "cos": 0.9693037271499634
+ },
+ {
+  "query": "validation/bird/7646c56fd6bb392c_92054.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 806,
+  "ref_path": "test/bird/a00a06b589742267_575.jpg",
+  "cos": 0.9643075466156006
+ },
+ {
+  "query": "validation/dog/b922cd91a6c97ab5_93084.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 2445,
+  "ref_path": "test/dog/4013ec0cdf1c4948_2631.jpg",
+  "cos": 0.9639443159103394
+ },
+ {
+  "query": "validation/monkey/d8f1cb43bf7f8beb_93409.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3400,
+  "ref_path": "test/monkey/3cdc560cf3a62609_3421.jpg",
+  "cos": 0.9625025987625122
+ },
+ {
+  "query": "validation/truck/078c666aaad404b3_93922.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 4225,
+  "ref_path": "test/truck/08a3f4151684cb4e_4481.jpg",
+  "cos": 0.9616586565971375
+ },
+ {
+  "query": "validation/truck/dbdc6e817e33d92b_93859.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 4237,
+  "ref_path": "test/truck/0e850878b8388c0a_4219.jpg",
+  "cos": 0.9607989192008972
+ },
+ {
+  "query": "validation/monkey/a319626d15b828fb_93403.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3647,
+  "ref_path": "test/monkey/dac108c310ef3a88_3313.jpg",
+  "cos": 0.9572564363479614
+ },
+ {
+  "query": "validation/bird/6c26b14e9f005ee3_91879.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 560,
+  "ref_path": "test/bird/212f668a6cbb78b0_751.jpg",
+  "cos": 0.9572109580039978
+ },
+ {
+  "query": "validation/monkey/649d1ef6f7fa08fc_93429.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3647,
+  "ref_path": "test/monkey/dac108c310ef3a88_3313.jpg",
+  "cos": 0.9569416642189026
+ },
+ {
+  "query": "validation/bird/c1c421ed53bfc2e1_91872.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 613,
+  "ref_path": "test/bird/3938da9276d95451_920.jpg",
+  "cos": 0.9557095170021057
+ },
+ {
+  "query": "validation/monkey/58189d27320dc344_93402.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3645,
+  "ref_path": "test/monkey/d91f3f80715df3ae_3324.jpg",
+  "cos": 0.954921543598175
+ },
+ {
+  "query": "validation/deer/25e8ffb2fc84264d_92742.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 2062,
+  "ref_path": "test/deer/3df97fcb497b94c1_2168.jpg",
+  "cos": 0.9547387957572937
+ },
+ {
+  "query": "validation/monkey/6e916f5aa95205e6_93372.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3290,
+  "ref_path": "test/monkey/019162a0db3dcb84_3519.jpg",
+  "cos": 0.9521847367286682
+ },
+ {
+  "query": "validation/airplane/8725738de0cd972c_91723.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 200,
+  "ref_path": "test/airplane/6118db0af3b3247b_431.jpg",
+  "cos": 0.9519429802894592
+ },
+ {
+  "query": "validation/horse/2c4683b139ff1685_93255.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 2833,
+  "ref_path": "test/horse/1a559942e5bdd1fc_3131.jpg",
+  "cos": 0.9517145156860352
+ },
+ {
+  "query": "validation/bird/e4dce529abb3c3a9_91983.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 833,
+  "ref_path": "test/bird/ac30c696750a32ee_981.jpg",
+  "cos": 0.9513019919395447
+ },
+ {
+  "query": "validation/cat/c1e01f1afa39a498_92467.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1654,
+  "ref_path": "test/cat/49c71dedebe45f15_1794.jpg",
+  "cos": 0.9504486322402954
+ },
+ {
+  "query": "validation/bird/9f947e670856c6ce_92010.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 754,
+  "ref_path": "test/bird/85ec1299d3ff234a_507.jpg",
+  "cos": 0.9501652717590332
+ },
+ {
+  "query": "validation/monkey/8455dbc36ecc03a9_93375.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3650,
+  "ref_path": "test/monkey/dbf2d73794c384d9_3623.jpg",
+  "cos": 0.9499551057815552
+ },
+ {
+  "query": "validation/truck/873aafc5dca02002_93812.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 4463,
+  "ref_path": "test/truck/8e2a54dd862b97e8_4270.jpg",
+  "cos": 0.9485553503036499
+ },
+ {
+  "query": "validation/cat/8a91814cf0657676_92483.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1726,
+  "ref_path": "test/cat/6dc99f3894b86d20_1660.jpg",
+  "cos": 0.946973979473114
+ },
+ {
+  "query": "validation/monkey/c87119e80bfc919a_93434.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3511,
+  "ref_path": "test/monkey/7f808fd34aab3c19_3625.jpg",
+  "cos": 0.9463880062103271
+ },
+ {
+  "query": "validation/cat/bb00fc5f1e6fea1e_92572.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1860,
+  "ref_path": "test/cat/b96067ecafc094be_1928.jpg",
+  "cos": 0.9463854432106018
+ },
+ {
+  "query": "validation/bird/6fda116c58b23aef_91889.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 872,
+  "ref_path": "test/bird/bfdd3df591001b36_627.jpg",
+  "cos": 0.94627445936203
+ },
+ {
+  "query": "validation/cat/e085ba0bdc704f78_92588.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1887,
+  "ref_path": "test/cat/c86969ef35e33f46_1751.jpg",
+  "cos": 0.9450113773345947
+ },
+ {
+  "query": "validation/monkey/c69d62d6f90c0894_93425.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3659,
+  "ref_path": "test/monkey/e16fea5a49a95166_3373.jpg",
+  "cos": 0.9441565275192261
+ },
+ {
+  "query": "validation/deer/f420778f40947757_92774.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 2166,
+  "ref_path": "test/deer/967113692660ac1e_2195.jpg",
+  "cos": 0.9429646730422974
+ },
+ {
+  "query": "validation/airplane/bc487cfc9cb945ae_91548.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 111,
+  "ref_path": "test/airplane/34e4476d87ff268c_25.jpg",
+  "cos": 0.9428389668464661
+ },
+ {
+  "query": "validation/bird/b9984ba1b42427c4_92089.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 941,
+  "ref_path": "test/bird/e514df7b32e4bedd_505.jpg",
+  "cos": 0.9426354765892029
+ },
+ {
+  "query": "validation/cat/2fb1a38610ed6936_92644.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1883,
+  "ref_path": "test/cat/c71186eb526c51bc_1696.jpg",
+  "cos": 0.9424989223480225
+ },
+ {
+  "query": "validation/monkey/a89db04bf9ddfb25_93485.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3577,
+  "ref_path": "test/monkey/a90bdae0a3d3543f_3688.jpg",
+  "cos": 0.9422489404678345
+ },
+ {
+  "query": "validation/horse/f98a01e056b70647_93125.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 2833,
+  "ref_path": "test/horse/1a559942e5bdd1fc_3131.jpg",
+  "cos": 0.9421917796134949
+ },
+ {
+  "query": "validation/bird/83490e1b3f3dec09_91893.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 941,
+  "ref_path": "test/bird/e514df7b32e4bedd_505.jpg",
+  "cos": 0.9416415691375732
+ },
+ {
+  "query": "validation/bird/51e33647f123f1f2_92062.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 833,
+  "ref_path": "test/bird/ac30c696750a32ee_981.jpg",
+  "cos": 0.9402770400047302
+ },
+ {
+  "query": "validation/cat/15273d7e0ae873d3_92478.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1883,
+  "ref_path": "test/cat/c71186eb526c51bc_1696.jpg",
+  "cos": 0.9400023221969604
+ },
+ {
+  "query": "validation/cat/a534a66dbc1710c1_92533.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 1883,
+  "ref_path": "test/cat/c71186eb526c51bc_1696.jpg",
+  "cos": 0.9398800134658813
+ },
+ {
+  "query": "validation/monkey/b8e1821a0c3868fb_93450.jpg",
+  "ref_set": "oi_test",
+  "ref_index": 3409,
+  "ref_path": "test/monkey/43d4ba8ce5d4d5fe_3577.jpg",
+  "cos": 0.939877986907959
+ },
+ {
+  "query": "test/monkey/7f55df874c93f2da_3423.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 782,
+  "ref_path": null,
+  "cos": 0.9627548456192017
+ },
+ {
+  "query": "test/monkey/ee3d39033a42907d_3323.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4548,
+  "ref_path": null,
+  "cos": 0.9604102373123169
+ },
+ {
+  "query": "test/bird/b0c2bc8510ca84d8_688.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3512,
+  "ref_path": null,
+  "cos": 0.9597074389457703
+ },
+ {
+  "query": "test/bird/05600e8a393e3c3a_674.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4950,
+  "ref_path": null,
+  "cos": 0.9596649408340454
+ },
+ {
+  "query": "test/horse/2acf31d17969d4d0_3222.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4924,
+  "ref_path": null,
+  "cos": 0.9592134356498718
+ },
+ {
+  "query": "test/monkey/6dc21f43cfd42800_3290.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 77,
+  "ref_path": null,
+  "cos": 0.9583043456077576
+ },
+ {
+  "query": "test/monkey/1e26c476eeb473b2_3429.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3236,
+  "ref_path": null,
+  "cos": 0.954789936542511
+ },
+ {
+  "query": "test/horse/2c80bbf539e6885b_2859.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3257,
+  "ref_path": null,
+  "cos": 0.953947901725769
+ },
+ {
+  "query": "test/horse/1a559942e5bdd1fc_3131.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3257,
+  "ref_path": null,
+  "cos": 0.9516114592552185
+ },
+ {
+  "query": "test/monkey/9ea934f97cf67678_3496.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 77,
+  "ref_path": null,
+  "cos": 0.9514741897583008
+ },
+ {
+  "query": "test/monkey/43d4ba8ce5d4d5fe_3577.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 49,
+  "ref_path": null,
+  "cos": 0.9514115452766418
+ },
+ {
+  "query": "test/monkey/88dec597dc747b17_3600.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 123,
+  "ref_path": null,
+  "cos": 0.9499917030334473
+ },
+ {
+  "query": "test/monkey/94a23891f8995f5f_3581.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4598,
+  "ref_path": null,
+  "cos": 0.9493762254714966
+ },
+ {
+  "query": "test/ship/4e227a224666072b_3841.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 1014,
+  "ref_path": null,
+  "cos": 0.948325514793396
+ },
+ {
+  "query": "test/monkey/f47c104cccd3f6a2_3569.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 77,
+  "ref_path": null,
+  "cos": 0.9482554197311401
+ },
+ {
+  "query": "test/horse/8465765f9a6a4e42_2869.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 738,
+  "ref_path": null,
+  "cos": 0.9479450583457947
+ },
+ {
+  "query": "test/monkey/dbf2d73794c384d9_3623.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2289,
+  "ref_path": null,
+  "cos": 0.947104811668396
+ },
+ {
+  "query": "test/horse/a050ca6d73bc4f87_2909.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2664,
+  "ref_path": null,
+  "cos": 0.9469485878944397
+ },
+ {
+  "query": "test/cat/6dc99f3894b86d20_1660.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3694,
+  "ref_path": null,
+  "cos": 0.9468064308166504
+ },
+ {
+  "query": "test/ship/00b3bf5fff874866_3966.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 1014,
+  "ref_path": null,
+  "cos": 0.9450517892837524
+ },
+ {
+  "query": "test/monkey/56168ed7c48a4ace_3532.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3285,
+  "ref_path": null,
+  "cos": 0.944338321685791
+ },
+ {
+  "query": "test/monkey/4fbeb3d8f8e64ce6_3694.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 561,
+  "ref_path": null,
+  "cos": 0.9442196488380432
+ },
+ {
+  "query": "test/airplane/c6f231cdc04c8fe8_314.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3284,
+  "ref_path": null,
+  "cos": 0.9435721039772034
+ },
+ {
+  "query": "test/monkey/f1b7d6cc0c4fa054_3483.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4972,
+  "ref_path": null,
+  "cos": 0.9428492188453674
+ },
+ {
+  "query": "test/monkey/1b2822742ce0f63a_3637.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 77,
+  "ref_path": null,
+  "cos": 0.9426932334899902
+ },
+ {
+  "query": "test/airplane/0c82fe872dc6c0d2_276.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 1484,
+  "ref_path": null,
+  "cos": 0.9423264861106873
+ },
+ {
+  "query": "test/horse/b3996a35d1ab9371_3225.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2664,
+  "ref_path": null,
+  "cos": 0.9422215223312378
+ },
+ {
+  "query": "test/horse/529ced81aa997780_2836.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 4924,
+  "ref_path": null,
+  "cos": 0.9417054653167725
+ },
+ {
+  "query": "test/horse/e2da40bbc69ee1f9_3195.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2664,
+  "ref_path": null,
+  "cos": 0.941353976726532
+ },
+ {
+  "query": "test/bird/20c63228df57c6d9_618.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2234,
+  "ref_path": null,
+  "cos": 0.9404571652412415
+ },
+ {
+  "query": "test/monkey/53d7046e0fca9e40_3474.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2297,
+  "ref_path": null,
+  "cos": 0.9396726489067078
+ },
+ {
+  "query": "test/horse/b0a659342871b0c0_3147.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3257,
+  "ref_path": null,
+  "cos": 0.9395462870597839
+ },
+ {
+  "query": "test/bird/21f6100682596664_533.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2965,
+  "ref_path": null,
+  "cos": 0.9393774271011353
+ },
+ {
+  "query": "test/horse/d0ffc2f17855721d_3046.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 918,
+  "ref_path": null,
+  "cos": 0.9392499923706055
+ },
+ {
+  "query": "test/bird/a0fca72c32a91a8b_626.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3512,
+  "ref_path": null,
+  "cos": 0.9391974210739136
+ },
+ {
+  "query": "test/horse/9102ed034da42942_3045.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2664,
+  "ref_path": null,
+  "cos": 0.9381628036499023
+ },
+ {
+  "query": "test/monkey/a90bdae0a3d3543f_3688.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3285,
+  "ref_path": null,
+  "cos": 0.9381395578384399
+ },
+ {
+  "query": "test/bird/469ae737247d3e1b_934.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 2867,
+  "ref_path": null,
+  "cos": 0.937929630279541
+ },
+ {
+  "query": "test/horse/bf8817846a8ec6e2_3243.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3257,
+  "ref_path": null,
+  "cos": 0.9342350959777832
+ },
+ {
+  "query": "test/horse/120a01ef5a123ef1_2955.jpg",
+  "ref_set": "stl_train",
+  "ref_index": 3786,
+  "ref_path": null,
+  "cos": 0.9332616329193115
+ }
+]
