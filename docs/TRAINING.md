@@ -151,8 +151,8 @@ kaggle kernels status <kaggle-username>/or-<slug>
 kaggle kernels output <kaggle-username>/or-<slug> -p <dir>
 ```
 
-It needs the Kaggle CLI and your own API token in `~/.kaggle/`. Never commit a token. Pass `--user` explicitly:
-the default value is the maintainer's account.
+It needs the Kaggle CLI and your own API token in `~/.kaggle/`. Never commit a token. The Kaggle account is
+required: pass `--user <kaggle-username>` or set `KAGGLE_USERNAME`; there is no default.
 
 ## Troubleshooting
 

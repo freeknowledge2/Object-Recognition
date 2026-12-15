@@ -5,9 +5,10 @@ base64 `git archive` bundle, so nothing has to be pushed anywhere), runs the giv
   python kaggle/job.py --name a-resnet50 --commit <sha> --cmd "python -m training.train_ddp --config configs/resnet50.yaml --data /kaggle/temp/stl10 --out /kaggle/working/out/A"
 
 Requires the Kaggle CLI and a token in ~/.kaggle/access_token. Nothing secret is written to the kernel.
+The Kaggle account that owns the kernel must be given with --user <name> or the KAGGLE_USERNAME environment variable.
 Fetch results:  kaggle kernels status <user>/<slug>;  kaggle kernels output <user>/<slug> -p <dir>
 """
-import argparse, base64, json, subprocess, tempfile
+import argparse, base64, json, os, subprocess, tempfile
 from pathlib import Path
 
 REPO = "https://github.com/freeknowledge2/Object-Recognition.git"
@@ -36,10 +37,13 @@ sh("find /kaggle/working/out -name last.pt -delete; du -sh /kaggle/working/out")
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--name", required=True); ap.add_argument("--commit", required=True)
-    ap.add_argument("--cmd", action="append", required=True); ap.add_argument("--user", default="johnberret")
+    ap.add_argument("--cmd", action="append", required=True); ap.add_argument("--user", default=os.environ.get("KAGGLE_USERNAME"),
+                                                          help="Kaggle username (default: $KAGGLE_USERNAME)")
     ap.add_argument("--cpu", action="store_true"); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--dataset", action="append", default=[], help="private Kaggle dataset <user>/<slug>, mounted under /kaggle/input")
     a = ap.parse_args()
+    if not a.user:
+        ap.error("Kaggle username required: pass --user <name> or set KAGGLE_USERNAME")
     slug = f"or-{a.name}"
     d = Path(tempfile.mkdtemp(prefix="kjob_")); cmds = "\n".join(f"sh({c!r})" for c in a.cmd)
     root = Path(__file__).resolve().parents[1]
