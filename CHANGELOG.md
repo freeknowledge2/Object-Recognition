@@ -2,7 +2,15 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `release/v1-weights-and-figures`
+## [Unreleased] — branch `docs/v2-in-readme`
+
+### Added
+- v2 (ConvNeXt-Tiny @160 trained on STL-10 + 83,549 Open Images V7 crops) in the README tables and all comparison
+  charts. Measured results copied from branch `experiment/v2-openimages`: `reports/final_test_v2_convnext_t160_oi_v2_s42.json`,
+  `reports/v2/V2_REPORT.md`, `reports/frozen/convnext_t160_oi_v2_s42.json`, `reports/v2/training_history_v2.csv`, and the
+  two v2 entries of `reports/test_access_log.jsonl`. v2 weights and training code are not on `main`.
+
+## Pull request #2 — merged into `main` (2026-12-15), branch `release/v1-weights-and-figures`
 
 ### Added
 - v1 weights `best_model.pt` (SHA-256 `3b4af95e…`) published on Hugging Face as [`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160). Licence of the weights: CC BY-NC 4.0.
