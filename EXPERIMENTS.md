@@ -48,6 +48,10 @@ pytest -q tests
 | D3_convnext_cutmix | + aug.cutmix=1.0 | eb3537a | 0.992 [0.984–0.998] | 0.992 | 0.068 (0.008 @T) | 0.936 | NLL 0.092; robustness at top of seed range |
 | D4_convnext_erasing | + aug.random_erasing=0.25 | eb3537a | 0.992 [0.982–0.998] | 0.992 | 0.092 (0.007 @T) | 0.933 | within seed noise, incl. occlusion (0.899 vs 0.888–0.908) |
 | D5_convnext_degrade | + aug.degradations blur/down/noise .25, jpeg .2 (†) = configs/convnext_degrade.yaml | eb3537a | 0.990 [0.980–0.998] | 0.990 | 0.093 (0.011 @T) | **0.937** | targeted gains outside seed range: noise 0.927 (seeds 0.884–0.905), low-res 0.927 (0.891–0.911); occlusion 0.884 slightly below |
+| D5_convnext_degrade_seed1 / _seed2 | configs/convnext_degrade.yaml seed=1 / 2 | 36cd429 | 0.992 / 0.992 | 0.992 / 0.992 | 0.089 / 0.095 | 0.939 / 0.938 | D5 effect confirmed on 3 seeds |
+| F_degr_mixup_s42 / s1 / s2 | convnext_degrade.yaml + aug.mixup=0.2 | 36cd429 | 0.992 / 0.992 / 0.994 | same | **0.043 / 0.056 / 0.038** | 0.938 / 0.942 / 0.945 | best raw calibration; MSP OOD unchanged |
+| F_degr_cutmix_s42 / s1 / s2 | convnext_degrade.yaml + aug.cutmix=1.0 | 36cd429 | 0.994 / 0.994 / 0.992 | same | 0.076 / 0.061 / 0.066 | **0.949 / 0.947 / 0.949** | most robust (all 3 seeds above every other group) but Caltech MSP AUROC 0.985–0.988 (base 0.983–0.994), MSP FPR95 4.0% vs 2.4–3.0% |
+| F_degr_mixup_erasing_s42 | + aug.mixup=0.2 aug.random_erasing=0.25 | 36cd429 | 0.994 | 0.994 | 0.041 (0.007 @T) | 0.947 | single seed: robustness ≈ cutmix, calibration ≈ mixup, occlusion 0.921 (best); seeds 1/2 in Exp G |
 
 † launched with an unspaced flow-mapping override (`{n:2,m:9}`) that YAML read as null-valued keys; the effective
 values equal the code defaults shown here (the transform only checks that the mapping is non-empty). The saved
@@ -75,3 +79,16 @@ config.yaml of D1/D5 shows the malformed keys. The parser now rejects such overr
 - Training from scratch on 4500 images: 73.4% — confirms transfer learning (plan: "transfer vs full training").
 - Next (sequential, as planned): degradations + MixUp and degradations + CutMix, 3 seeds each, D5 with 2 more seeds,
   and one run with + RandomErasing; in parallel Experiment E (FixMatch, configs/fixmatch_convnext.yaml) against D5.
+
+### Findings after Experiment F (validation only, mean ± half-range over 3 seeds)
+| Recipe (ConvNeXt-Tiny@160) | Val acc | Raw ECE | Robust | Noise | Low-res | Occlusion | Caltech MSP AUROC / FPR95 |
+|---|---|---|---|---|---|---|---|
+| base (C) | 0.991±0.001 | 0.093±0.006 | 0.931±0.003 | 0.891±0.010 | 0.903±0.010 | 0.899±0.010 | 0.990±0.006 / 0.024 |
+| + degradations (D5) | 0.991±0.001 | 0.092±0.003 | 0.938±0.001 | 0.925±0.003 | 0.932±0.005 | 0.886±0.009 | 0.990±0.000 / 0.030 |
+| + degr + MixUp | 0.993±0.001 | **0.046±0.009** | 0.941±0.004 | 0.928±0.004 | 0.938±0.007 | 0.896±0.004 | 0.991±0.002 / 0.029 |
+| + degr + CutMix | 0.993±0.001 | 0.068±0.007 | **0.948±0.001** | 0.932±0.004 | 0.948±0.005 | 0.910±0.005 | 0.986±0.002 / 0.040 |
+- Accuracy is identical within 1 image; all recipes calibrate to ECE ≈ 0.008 after temperature scaling; Mahalanobis OOD 0.999 everywhere.
+- CutMix gives the most robustness but slightly worse MSP-based OOD; under the acceptance rule it is not adopted on robustness alone.
+  Exp G tests + RandomErasing on both combos (3 seeds each) before the recipe is frozen.
+- Run E v1 (FixMatch) failed: rank 0 streamed the unlabelled archive inside torchrun and rank 1 hit the 600 s store timeout.
+  Relaunched with a pre-download step; train.py now uses a 1 h process-group timeout (24fa016).
