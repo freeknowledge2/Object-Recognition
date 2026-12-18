@@ -2,7 +2,14 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `docs/v2-in-readme`
+## [Unreleased] — branch `release/v2-weights`
+- v2 weights added to the repository: `release/convnext_t160_v2/model_fp16.safetensors` (float16 copy of the trained fp32
+  state_dict, 55.7 MB, plain git, no LFS) with the full v2 release package (config, preprocessing, calibration, OOD stats,
+  model card, evaluation report). Licence CC BY-NC 4.0, same as v1.
+- `release/predict.py` loads `best_model.pt` if present, otherwise `model_fp16.safetensors`; `safetensors` added to
+  `requirements-release.txt`.
+
+## Pull request #3 — merged into `main` (2026-12-15), branch `docs/v2-in-readme`
 
 ### Added
 - v2 (ConvNeXt-Tiny @160 trained on STL-10 + 83,549 Open Images V7 crops) in the README tables and all comparison

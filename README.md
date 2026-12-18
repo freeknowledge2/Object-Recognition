@@ -17,7 +17,7 @@ The repository describes three models:
 | Imagewoof dog breeds → "dog" | 63.9% | 95.7% | **97.4%** |
 | Open Images test crops, balanced ⁴ | 78.9% | 91.6% | **98.2%** |
 | OOD detection, Caltech-101 (AUROC) | 0.695 (MSP) | 0.999 (Mahalanobis) | **0.999** (Mahalanobis) |
-| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | not published yet |
+| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | [`release/convnext_t160_v2/model_fp16.safetensors`](release/convnext_t160_v2/) (in this repository, no LFS needed) |
 
 ¹ The original checkpoint was selected on the test set by its author, so this number is optimistic by construction.
 ² Measured once per model, after the recipe, checkpoint, temperature and abstention threshold were frozen
@@ -83,6 +83,7 @@ python predict_simple.py path/to/image.jpg
 | `best_model_STL10.pt` | original (v0) | this repository, Git LFS | 296,798,132 B | `f49f4304…aa76db21` |
 | `checkpoints/baseline_original.pt` | original (v0), preserved copy for the evaluation pipeline | this repository, same LFS object | 296,798,132 B | `f49f4304…aa76db21` |
 | `best_model.pt` | rebuilt (v1), `state_dict` only | [Hugging Face](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) (not in git) | 111,379,527 B | `3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe` |
+| `release/convnext_t160_v2/model_fp16.safetensors` | v2 (+ Open Images), `state_dict` in float16 | this repository, plain git (no LFS) | 55,674,348 B | `f77d568ac87839a6e3882188bca8300b3beae154f9c400b30f39574aac6f3ba9` |
 
 The v1 weights sit next to the rest of the release package (configuration, preprocessing, class mapping, calibration
 and OOD statistics) in [`release/convnext_t160_v1/`](release/convnext_t160_v1/); download `best_model.pt` into that directory (see
@@ -94,12 +95,15 @@ pip install huggingface_hub
 huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 --local-dir convnext_t160_v1
 ```
 
-**v2 weights** are not published. The model is described in the [v2 report](reports/v2/V2_REPORT.md); its training
-code and release package are on the branch
-[`experiment/v2-openimages`](https://github.com/freeknowledge2/Object-Recognition/tree/experiment/v2-openimages).
-Publishing them needs a licence decision (Open Images images are CC BY 2.0 with per-image attribution).
+**v2 weights** are in this repository: [`release/convnext_t160_v2/`](release/convnext_t160_v2/) is a complete model
+directory (weights, configuration, preprocessing, class mapping, calibration and OOD statistics), ready to use right
+after `git clone`, without Git LFS or Hugging Face. The weights are stored as float16 safetensors (55.7 MB) so they fit
+in git without LFS; `release/predict.py` casts them back to float32. They are the trained fp32 weights rounded to
+float16 (largest per-weight change 0.0019). v2's training code is on the branch
+[`experiment/v2-openimages`](https://github.com/freeknowledge2/Object-Recognition/tree/experiment/v2-openimages);
+the model is described in the [v2 report](reports/v2/V2_REPORT.md).
 
-**Licence of the v1 weights:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), chosen
+**Licence of the v1 and v2 weights:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), chosen
 by the maintainer because the training data and the pretrained backbone derive from ImageNet. See [Licence](#licence).
 
 If `git lfs pull` was skipped, `best_model_STL10.pt` is a ~130-byte text pointer and loading it fails with an unpickling
@@ -140,6 +144,20 @@ result = predictor([Image.open("image.jpg")])[0]
 `probability` is temperature-calibrated (T = 0.567, fitted on validation data). `abstain: True` means the image looks
 unlike the training classes and should be treated as "unknown"; at the frozen threshold about 5% of genuine STL-10
 images are also rejected. See [`docs/API.md`](docs/API.md) for details.
+
+### v2 model (recommended for photos that are not from STL-10)
+
+No download step: the weights are in the repository.
+
+```bash
+python -m release.predict --model-dir release/convnext_t160_v2 image1.jpg image2.png
+```
+
+```python
+predictor = Predictor("release/convnext_t160_v2")
+```
+
+Same output format as v1; `probability` uses T = 0.664. See the [v2 model card](release/convnext_t160_v2/model_card.md).
 
 ## Results
 
@@ -248,7 +266,7 @@ The official test set is sealed in code: `datasets.stl10.load_split("test")` rai
 ├── models/             model factory (ResNet-50, EfficientNetV2-S, ConvNeXt-Tiny) and the original SmartModel
 ├── training/           training (CPU / single GPU / DDP), validation report, hardware benchmark
 ├── evaluation/         metrics, calibration, OOD, robustness, one-shot final test, baseline reproduction
-├── release/            v1 release package (no weights), inference CLI/API, release builder, reproduction
+├── release/            v1 package (weights on Hugging Face), v2 package with weights, inference CLI/API, builder
 ├── experiments/        per-run configs, histories and validation reports (no checkpoints)
 ├── reports/            audits, frozen manifest, final test results, test access log
 ├── kaggle/job.py       helper that runs a command on Kaggle GPUs at an exact commit
@@ -296,7 +314,9 @@ The **v1 weights** (published on Hugging Face) are released under
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): non-commercial use only, with attribution. They derive
 from ImageNet-pretrained torchvision weights and from STL-10, whose images come from ImageNet, whose terms allow
 non-commercial research and educational use; the maintainer has not obtained a legal opinion, so the non-commercial
-licence is the conservative choice. The licence status of the **v0 weights** is not determined. See the
+licence is the conservative choice. The **v2 weights** (in [`release/convnext_t160_v2/`](release/convnext_t160_v2/)) use
+the same licence, CC BY-NC 4.0, for the same reason; v2's extra training images come from Open Images (CC BY 2.0, with
+per-image authors listed in the Open Images metadata). The licence status of the **v0 weights** is not determined. See the
 [model card](release/convnext_t160_v1/model_card.md).
 
 ## Citation
