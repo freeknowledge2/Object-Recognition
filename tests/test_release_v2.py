@@ -1,4 +1,4 @@
-"""v2 release package tests. The v2 weights are in git (float16 safetensors), so these tests need no downloads."""
+"""v2 release package tests. The v2 weights are in Git LFS; tests that need them skip if `git lfs pull` was not run."""
 import hashlib, json, os
 from pathlib import Path
 import numpy as np, pytest, yaml
@@ -13,12 +13,16 @@ def test_v2_metadata_and_weights_hash():
     assert [cm[str(i)] for i in range(10)] == stl10.CLASSES
     man = json.loads((REL.parents[1] / "reports" / "frozen" / f"{cfg['manifest_id']}.json").read_text())
     assert cfg["temperature"] == man["temperature"] and cfg["abstention"]["threshold"] == man["ood_threshold"]
-    w = REL / cfg["weights_file"]
+    w = REL / "best_model.pt"
     if w.stat().st_size < 1000:
-        pytest.skip("weights file is a pointer, not the real file")
-    assert hashlib.sha256(w.read_bytes()).hexdigest() == cfg["weights_file_sha256"]
+        pytest.skip("best_model.pt is an LFS pointer: run git lfs pull")
+    assert hashlib.sha256(w.read_bytes()).hexdigest() == cfg["weights_sha256"]
 
 
+needs_weights = pytest.mark.skipif((REL / "best_model.pt").stat().st_size < 1000, reason="run git lfs pull")
+
+
+@needs_weights
 def test_v2_predictor_outputs():
     from PIL import Image
     from release.predict import Predictor
@@ -30,6 +34,7 @@ def test_v2_predictor_outputs():
         assert abs(sum(r["probs"].values()) - 1) < 1e-5 and r == r2
 
 
+@needs_weights
 @pytest.mark.skipif(not os.environ.get("STL10_DIR"), reason="needs STL10_DIR")
 def test_v2_predictor_on_val_images():
     from PIL import Image

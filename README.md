@@ -17,7 +17,7 @@ The repository describes three models:
 | Imagewoof dog breeds → "dog" | 63.9% | 95.7% | **97.4%** |
 | Open Images test crops, balanced ⁴ | 78.9% | 91.6% | **98.2%** |
 | OOD detection, Caltech-101 (AUROC) | 0.695 (MSP) | 0.999 (Mahalanobis) | **0.999** (Mahalanobis) |
-| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | [`release/convnext_t160_v2/model_fp16.safetensors`](release/convnext_t160_v2/) (in this repository, no LFS needed) |
+| Weights | `best_model_STL10.pt` (Git LFS, in this repository) | [Hugging Face: `jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | `release/convnext_t160_v2/best_model.pt` (Git LFS, in this repository) |
 
 ¹ The original checkpoint was selected on the test set by its author, so this number is optimistic by construction.
 ² Measured once per model, after the recipe, checkpoint, temperature and abstention threshold were frozen
@@ -59,7 +59,7 @@ Requirements: Python 3 (tested with 3.13), [Git LFS](https://git-lfs.com/). A GP
 ```bash
 git clone https://github.com/freeknowledge2/Object-Recognition.git
 cd Object-Recognition
-git lfs install && git lfs pull          # downloads best_model_STL10.pt (~297 MB)
+git lfs install && git lfs pull          # downloads best_model_STL10.pt (~297 MB) and the v2 weights (~111 MB)
 
 # v1 weights from Hugging Face, into the release package directory:
 pip install huggingface_hub
@@ -83,7 +83,7 @@ python predict_simple.py path/to/image.jpg
 | `best_model_STL10.pt` | original (v0) | this repository, Git LFS | 296,798,132 B | `f49f4304…aa76db21` |
 | `checkpoints/baseline_original.pt` | original (v0), preserved copy for the evaluation pipeline | this repository, same LFS object | 296,798,132 B | `f49f4304…aa76db21` |
 | `best_model.pt` | rebuilt (v1), `state_dict` only | [Hugging Face](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) (not in git) | 111,379,527 B | `3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe` |
-| `release/convnext_t160_v2/model_fp16.safetensors` | v2 (+ Open Images), `state_dict` in float16 | this repository, plain git (no LFS) | 55,674,348 B | `f77d568ac87839a6e3882188bca8300b3beae154f9c400b30f39574aac6f3ba9` |
+| `release/convnext_t160_v2/best_model.pt` | v2 (+ Open Images), `state_dict` only | this repository, Git LFS | 111,379,527 B | `90b354d4314746fdda6cff3055c03977e3107ee5d98aafaa756230ab0e4d4f13` |
 
 The v1 weights sit next to the rest of the release package (configuration, preprocessing, class mapping, calibration
 and OOD statistics) in [`release/convnext_t160_v1/`](release/convnext_t160_v1/); download `best_model.pt` into that directory (see
@@ -97,9 +97,7 @@ huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 --local-dir convnext_
 
 **v2 weights** are in this repository: [`release/convnext_t160_v2/`](release/convnext_t160_v2/) is a complete model
 directory (weights, configuration, preprocessing, class mapping, calibration and OOD statistics), ready to use right
-after `git clone`, without Git LFS or Hugging Face. The weights are stored as float16 safetensors (55.7 MB) so they fit
-in git without LFS; `release/predict.py` casts them back to float32. They are the trained fp32 weights rounded to
-float16 (largest per-weight change 0.0019). v2's training code is on the branch
+after `git clone` and `git lfs pull`. `best_model.pt` is stored with Git LFS, like the original model. v2's training code is on the branch
 [`experiment/v2-openimages`](https://github.com/freeknowledge2/Object-Recognition/tree/experiment/v2-openimages);
 the model is described in the [v2 report](reports/v2/V2_REPORT.md).
 
@@ -147,7 +145,7 @@ images are also rejected. See [`docs/API.md`](docs/API.md) for details.
 
 ### v2 model (recommended for photos that are not from STL-10)
 
-No download step: the weights are in the repository.
+The weights come with `git lfs pull` (see [Quick start](#quick-start)); no other download.
 
 ```bash
 python -m release.predict --model-dir release/convnext_t160_v2 image1.jpg image2.png

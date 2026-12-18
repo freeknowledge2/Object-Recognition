@@ -3,11 +3,10 @@
 All notable changes to this project are documented here. Dates are UTC.
 
 ## [Unreleased] — branch `release/v2-weights`
-- v2 weights added to the repository: `release/convnext_t160_v2/model_fp16.safetensors` (float16 copy of the trained fp32
-  state_dict, 55.7 MB, plain git, no LFS) with the full v2 release package (config, preprocessing, calibration, OOD stats,
-  model card, evaluation report). Licence CC BY-NC 4.0, same as v1.
-- `release/predict.py` loads `best_model.pt` if present, otherwise `model_fp16.safetensors`; `safetensors` added to
-  `requirements-release.txt`.
+- v2 weights added to the repository with Git LFS: `release/convnext_t160_v2/best_model.pt` (fp32 state_dict, 111 MB,
+  SHA-256 `90b354d4…`) with the full v2 release package (config, preprocessing, calibration, OOD stats, model card,
+  evaluation report). Licence CC BY-NC 4.0, same as v1.
+- `tests/test_release_v2.py`: v2 package tests (no download beyond `git lfs pull`).
 
 ## Pull request #3 — merged into `main` (2026-12-15), branch `docs/v2-in-readme`
 

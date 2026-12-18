@@ -14,22 +14,13 @@ from datasets.transforms import eval_transform
 from models.factory import build_model, IMAGENET_MEAN, IMAGENET_STD
 
 
-def load_weights(d):
-    """state_dict from best_model.pt (fp32) if present, else model_fp16.safetensors (stored fp16, returned as fp32)."""
-    d = Path(d)
-    if (d / "best_model.pt").exists():
-        return torch.load(d / "best_model.pt", map_location="cpu", weights_only=True)
-    from safetensors.torch import load_file
-    return {k: v.float() if v.is_floating_point() else v for k, v in load_file(d / "model_fp16.safetensors").items()}
-
-
 class Predictor:
     def __init__(self, model_dir, device="cpu"):
         d = Path(model_dir); self.cfg = yaml.safe_load((d / "model_config.yaml").read_text())
         self.classes = [c for _, c in sorted(json.loads((d / "class_mapping.json").read_text()).items(), key=lambda kv: int(kv[0]))]
         c = self.cfg
         self.model = build_model({"model": {"arch": c["arch"], "head": c["head"], "pretrained": False, "dropout": c["dropout"]}})
-        self.model.load_state_dict(load_weights(d))
+        self.model.load_state_dict(torch.load(d / "best_model.pt", map_location="cpu", weights_only=True))
         self.device = torch.device(device); self.model.to(self.device).eval()
         self.tf = eval_transform(c["img_size"], IMAGENET_MEAN, IMAGENET_STD)
         st = np.load(d / c["abstention"]["stats_file"]); self.mu, self.P = st["mu"].astype(np.float64), st["P"].astype(np.float64)

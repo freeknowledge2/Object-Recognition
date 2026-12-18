@@ -26,11 +26,9 @@ to class means of the STL-10 training features; threshold keeps 95% of val image
 about 4% of valid images are rejected at the frozen threshold; pretraining data (ImageNet) may overlap STL-10;
 near-duplicate removal used a similarity threshold and cannot exclude heavily re-cropped copies.
 
-**Weights:** `model_fp16.safetensors` in this directory (in git, 55.7 MB), SHA-256
-`f77d568ac87839a6e3882188bca8300b3beae154f9c400b30f39574aac6f3ba9`. It is the trained fp32 state_dict
-(`best_model.pt`, SHA-256 `90b354d4314746fdda6cff3055c03977e3107ee5d98aafaa756230ab0e4d4f13`) rounded to float16 so it
-fits in git without Git LFS; `release/predict.py` loads it and casts it back to float32. Largest per-weight rounding
-error 0.0019. Full training checkpoint SHA-256 `73b06369…` in `reports/frozen/convnext_t160_oi_v2_s42.json`.
+**Weights:** `best_model.pt` in this directory (state_dict, Git LFS, 111 MB), SHA-256
+`90b354d4314746fdda6cff3055c03977e3107ee5d98aafaa756230ab0e4d4f13`. Full training checkpoint SHA-256 `73b06369…` in
+`reports/frozen/convnext_t160_oi_v2_s42.json`.
 The `configs/v2_oi_improved.yaml` and `datasets/openimages.py` files named above are on branch `experiment/v2-openimages`.
 
 **Licences and terms:** code MIT. **v2 weights: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)**
