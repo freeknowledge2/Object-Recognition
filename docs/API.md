@@ -9,17 +9,18 @@ CLASSES = ["airplane", "bird", "car", "cat", "deer", "dog", "horse", "monkey", "
 
 ## Contents
 
-- [Rebuilt model v1: `release.predict.Predictor`](#rebuilt-model-v1-releasepredictpredictor)
+- [Models v1 and v2: `release.predict.Predictor`](#models-v1-and-v2-releasepredictpredictor)
 - [Original model v0: `models.legacy.SmartModel`](#original-model-v0-modelslegacysmartmodel)
 - [Model factory: `models.factory`](#model-factory-modelsfactory)
 - [Data: `datasets.stl10`](#data-datasetsstl10)
 - [Metrics: `evaluation`](#metrics-evaluation)
 
-## Rebuilt model v1: `release.predict.Predictor`
+## Models v1 and v2: `release.predict.Predictor`
 
-Needs a release directory: the files from [`release/convnext_t160_v1/`](../release/convnext_t160_v1/) plus
-`best_model.pt`. Download the weights from
-Hugging Face ([`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)).
+Needs a release directory with `best_model.pt`. For v2 that is [`release/convnext_t160_v2/`](../release/convnext_t160_v2/)
+after `git lfs pull`. For v1, add `best_model.pt` from
+Hugging Face ([`jd73ydjia/stl10-convnext-tiny-160`](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)) to
+[`release/convnext_t160_v1/`](../release/convnext_t160_v1/). Both have the same interface and output format.
 
 ```python
 from PIL import Image
