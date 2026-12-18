@@ -2,7 +2,15 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `docs/v2-in-readme`
+## [Unreleased] — branch `release/v2-weights`
+- v2 weights added to the repository with Git LFS: `release/convnext_t160_v2/best_model.pt` (fp32 state_dict, 111 MB,
+  SHA-256 `90b354d4…`) with the full v2 release package (config, preprocessing, calibration, OOD stats, model card,
+  evaluation report). Licence CC BY-NC 4.0, same as v1.
+- `tests/test_release_v2.py`: v2 package tests (no download beyond `git lfs pull`).
+- README rewritten around v2: shorter, quick start with download and usage first, model comparison table; the
+  comparison charts moved to `docs/FIGURES.md`.
+
+## Pull request #3 — merged into `main` (2026-12-15), branch `docs/v2-in-readme`
 
 ### Added
 - v2 (ConvNeXt-Tiny @160 trained on STL-10 + 83,549 Open Images V7 crops) in the README tables and all comparison
