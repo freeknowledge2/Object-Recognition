@@ -17,6 +17,8 @@ pipeline, the released models and the measured results of every experiment.
   better on photos from other sources (CIFAR-10 95.7%, Caltech-101 99.0%, Open Images 98.2%). Weights in
   [`release/convnext_t160_v2/`](release/convnext_t160_v2/) (Git LFS).
 * All released models and 31 baseline runs with benchmarks: [`MODEL_ZOO.md`](MODEL_ZOO.md).
+* The calibration and abstention recipe is also available as a small standalone library, NumPy only and not tied to
+  STL-10: [abstainkit](https://github.com/freeknowledge2/abstainkit).
 
 ## Installation
 
