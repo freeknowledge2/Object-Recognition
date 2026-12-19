@@ -49,6 +49,21 @@ result["class"], result["probability"], result["abstain"]
 should be treated as "unknown"; about 4% of genuine STL-10 images are also rejected at this threshold. Add `--json` to
 the command for machine-readable output. Full reference: [`docs/API.md`](docs/API.md).
 
+### Test models in the browser
+
+`webapp/` is a local web page that replaces the old Tkinter GUI (`gui_classifier.py`). Drop in images, pick one or more
+models (v2, v1, the original v0) and compare their answers side by side. A robustness chart shows how each model's
+accuracy falls as the images get blurrier, noisier, smaller, more compressed, darker or partly covered, and the
+results export as CSV or JSON.
+
+```bash
+pip install -r webapp/requirements.txt
+python -m webapp                                        # then open http://127.0.0.1:8000
+```
+
+The server only listens on your own machine and images never leave it. Models whose weights are missing are listed
+with the command that installs them (v1 weights are on Hugging Face, v0 needs `git lfs pull --include=best_model_STL10.pt`).
+
 If loading fails with an unpickling error, `best_model.pt` is still a Git LFS pointer: run `git lfs pull`.
 
 ## Models
