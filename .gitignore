@@ -74,5 +74,6 @@ checkpoints/*.pt
 # v1 weights are distributed via Hugging Face, not git
 release/convnext_t160_v1/best_model.pt
 
-# Comparison figures committed on purpose
+# Comparison figures and AI Lab screenshots committed on purpose
 !reports/figures/*.png
+!docs/ai-lab/*.png
