@@ -1,5 +1,12 @@
 # STL-10 Object Recognition
 
+[![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
+[![Weights: CC BY-NC 4.0](https://img.shields.io/badge/weights-CC%20BY--NC%204.0-lightgrey.svg)](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
+[![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)
+
+**[Try it in your browser](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)**: upload a photo and get calibrated probabilities, or "unknown" if it is none of the ten classes.
+
 Image classifiers for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes, with temperature-calibrated
 probabilities and Mahalanobis out-of-distribution abstention. The repository contains the training and evaluation
 pipeline, the released models and the measured results of every experiment.
