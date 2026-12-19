@@ -1,6 +1,6 @@
 # Experiment protocol (branch `experiment/model-rebuild`)
 
-The original code and weights (`gui_classifier.py`, `predict_simple.py`, `best_model_STL10.pt`) are not modified.
+The original v0 code and weights (`predict_simple.py`, `best_model_STL10.pt`) are not modified.
 `checkpoints/baseline_original.pt` is a byte-identical copy (same Git LFS object).
 
 ## Rules

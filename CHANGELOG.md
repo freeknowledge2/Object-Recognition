@@ -2,7 +2,22 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `release/v2-weights`
+## [Unreleased] — branch `docs/technical-model-zoo`
+
+### Removed
+- Tkinter desktop GUI of the original model (`gui_classifier.py`, `test_gui.py`) and its `tk` dependency. The
+  repository has no graphical interface; v0 inference remains available through `predict_simple.py`.
+
+### Added
+- `MODEL_ZOO.md`: released models (official test, external sets, per class, robustness, OOD) and all 31 baseline
+  runs (validation split, training time and memory, inference time), generated from the committed result files by
+  `tools/make_model_zoo.py`; `tests/test_model_zoo.py` checks that it is up to date.
+
+### Changed
+- README restructured as a technical project page: installation, getting started, model zoo summary, licence, citing.
+- `requirements.txt` reduced to what `predict_simple.py` imports.
+
+## Pull request #4 — merged into `main` (2026-12-18), branch `release/v2-weights`
 - v2 weights added to the repository with Git LFS: `release/convnext_t160_v2/best_model.pt` (fp32 state_dict, 111 MB,
   SHA-256 `90b354d4…`) with the full v2 release package (config, preprocessing, calibration, OOD stats, model card,
   evaluation report). Licence CC BY-NC 4.0, same as v1.

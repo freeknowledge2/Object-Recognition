@@ -1,20 +1,19 @@
 # STL-10 Object Recognition
 
-An image classifier for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes: airplane, bird, car, cat,
-deer, dog, horse, monkey, ship and truck. It returns calibrated probabilities and says "unknown" when an image belongs to
-none of them.
+Image classifiers for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes, with temperature-calibrated
+probabilities and Mahalanobis out-of-distribution abstention. The repository contains the training and evaluation
+pipeline, the released models and the measured results of every experiment.
 
-The current model is **v2**: ConvNeXt-Tiny at 160×160, trained on STL-10 and 83,549 Open Images crops. Its weights are
-in this repository.
+### What's new
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/01_headline_accuracy-dark.png">
-  <img alt="Accuracy of v0, v1 and v2 on STL-10 and four other test sets" src="reports/figures/01_headline_accuracy.png" width="100%">
-</picture>
+* **v2**: ConvNeXt-T @160 trained on STL-10 plus 83,549 Open Images V7 crops. Same STL-10 test accuracy as v1,
+  better on photos from other sources (CIFAR-10 95.7%, Caltech-101 99.0%, Open Images 98.2%). Weights in
+  [`release/convnext_t160_v2/`](release/convnext_t160_v2/) (Git LFS).
+* All released models and 31 baseline runs with benchmarks: [`MODEL_ZOO.md`](MODEL_ZOO.md).
 
-## Quick start
+## Installation
 
-You need Python 3 (tested with 3.13) and [Git LFS](https://git-lfs.com/). A GPU is optional.
+Python 3 (tested with 3.13) and [Git LFS](https://git-lfs.com/). A GPU is optional for inference.
 
 ```bash
 git clone https://github.com/freeknowledge2/Object-Recognition.git
@@ -22,111 +21,108 @@ cd Object-Recognition
 git lfs install
 git lfs pull --include "release/convnext_t160_v2/*"   # v2 weights, 111 MB
 
-python -m venv .venv
-source .venv/bin/activate                              # Windows: .venv\Scripts\activate
-pip install -r requirements-release.txt
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements-release.txt               # inference and tests
+pip install -r requirements-train.txt                 # training (optional)
 ```
 
-Classify images:
+If loading fails with an unpickling error, `best_model.pt` is still a Git LFS pointer: run `git lfs pull`.
+
+## Getting started
+
+Inference from the command line:
 
 ```bash
 python -m release.predict --model-dir release/convnext_t160_v2 photo.jpg other.png
 # photo.jpg: dog  p=0.999  (top class: dog, ood_score=-1813.4)
+python -m release.predict --model-dir release/convnext_t160_v2 --json photo.jpg
 ```
 
-Or from Python:
+Inference from Python:
 
 ```python
 from PIL import Image
 from release.predict import Predictor
 
-model = Predictor("release/convnext_t160_v2")         # device="cuda" for a GPU
-result = model([Image.open("photo.jpg")])[0]
-result["class"], result["probability"], result["abstain"]
+model = Predictor("release/convnext_t160_v2", device="cpu")   # or "cuda"
+out = model([Image.open("photo.jpg")])[0]
+out["class"], out["probability"], out["abstain"]
 ```
 
-`probability` is temperature-calibrated. `abstain: True` means the image does not look like any of the ten classes and
-should be treated as "unknown"; about 4% of genuine STL-10 images are also rejected at this threshold. Add `--json` to
-the command for machine-readable output. Full reference: [`docs/API.md`](docs/API.md).
+`probability` is temperature-calibrated. `abstain=True` means the Mahalanobis score is above the frozen threshold
+(95% coverage of in-distribution validation images), so the input should be treated as none of the ten classes.
+API reference: [`docs/API.md`](docs/API.md).
 
-If loading fails with an unpickling error, `best_model.pt` is still a Git LFS pointer: run `git lfs pull`.
+Training and evaluation (details in [`docs/TRAINING.md`](docs/TRAINING.md)):
 
-## Models
+```bash
+python -m datasets.quality --data $STL                                    # data QC + frozen split
+python -m training.train_ddp --config configs/convnext_degrade.yaml --data $STL --out experiments/<run>
+python -m training.validate --run experiments/<run> --data $STL --ext $EXT
+python -m evaluation.final_test --manifest reports/frozen/<id>.json --data $STL --ext $EXT   # sealed, once per model
+pytest -q tests
+```
 
-| | v0 (original) | v1 | **v2 (current)** |
-|---|---|---|---|
-| Network | ResNet-50 @96 | ConvNeXt-Tiny @160 | ConvNeXt-Tiny @160 |
-| Training data | STL-10 | STL-10 | STL-10 + Open Images |
-| STL-10 test (8000 images) | 91.96% | 98.88% | 98.95% |
-| Corrupted test images, mean of 25 | 68.1% | 94.4% | 94.7% |
-| CIFAR-10, 9 shared classes | 33.2% | 91.2% | 95.7% |
-| Caltech-101, shared classes | 82.3% | 96.6% | 99.0% |
-| "Unknown" detection, AUROC | none | 0.999 | 0.999 |
-| Weights | `best_model_STL10.pt` (LFS) | [Hugging Face](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) | [`release/convnext_t160_v2/`](release/convnext_t160_v2/) (LFS) |
+## Model Zoo and Baselines
 
-All three were scored once, by the same code, on the same images
+STL-10 official test set (8,000 images), top-1 accuracy unless noted. Inference: one T4, fp16.
+Full tables (per class, robustness by corruption, OOD metrics, all baselines with training cost): [`MODEL_ZOO.md`](MODEL_ZOO.md).
+
+| name | backbone | input | params | inference bs1 | STL-10 | corrupted mean | CIFAR-10 (9 cls) | Caltech-101 | Open Images | OOD AUROC | weights |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v0 | R-50 + MLP head | 96 | 24.7 M | — | 91.96 | 68.1 | 33.2 | 82.3 | 78.5 | — | [LFS](best_model_STL10.pt) |
+| [v1](release/convnext_t160_v1/model_card.md) | ConvNeXt-T | 160 | 27.8 M | 6.9 ms | 98.88 | 94.4 | 91.2 | 96.6 | 91.4 | 0.999 | [HF](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
+| [**v2**](release/convnext_t160_v2/model_card.md) | ConvNeXt-T | 160 | 27.8 M | 6.9 ms | **98.95** | **94.7** | **95.7** | **99.0** | **98.2** | 0.999 | [LFS](release/convnext_t160_v2/best_model.pt) |
+
+All three were scored once by the same code on the same images
 ([`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](reports/final_test_v2_convnext_t160_oi_v2_s42.json)).
-On STL-10, v1 and v2 are tied (84 vs 90 errors, overlapping confidence intervals). v2's gain is on photos that do not
-come from STL-10, which is what most real inputs look like.
-
-More detail:
-
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md): per-class results, robustness by corruption, OOD metrics
-- [`docs/FIGURES.md`](docs/FIGURES.md): all comparison charts
-- [`reports/v2/V2_REPORT.md`](reports/v2/V2_REPORT.md): how v2 was built, including the test-leakage check
-- [v2 model card](release/convnext_t160_v2/model_card.md) and [v1 model card](release/convnext_t160_v1/model_card.md)
+On STL-10, v1 and v2 are within each other's 95% confidence interval. v0 was selected on the test set by its author,
+so its score is optimistic. OOD AUROC: Mahalanobis score, Caltech-101 categories never used for model selection.
 
 <details>
 <summary>Weight files and checksums</summary>
 
-| File | Model | Size | SHA-256 |
+| file | model | size | SHA-256 |
 |---|---|---|---|
 | `release/convnext_t160_v2/best_model.pt` | v2 | 111,379,527 B | `90b354d4314746fdda6cff3055c03977e3107ee5d98aafaa756230ab0e4d4f13` |
 | `best_model.pt` on Hugging Face | v1 | 111,379,527 B | `3b4af95e8e31320233683d6bf51c42ac5351fe267cf2aa7a3048a78797e30fbe` |
 | `best_model_STL10.pt`, `checkpoints/baseline_original.pt` | v0 | 296,798,132 B | `f49f4304…aa76db21` |
 
-To use v1, download it into its package directory:
-`huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 best_model.pt --local-dir release/convnext_t160_v1`.
-The original v0 model runs with `python predict_simple.py photo.jpg` (it has no "unknown" output).
+v1: `huggingface-cli download jd73ydjia/stl10-convnext-tiny-160 best_model.pt --local-dir release/convnext_t160_v1`.
+v0: `python predict_simple.py photo.jpg` (no calibration, no abstention).
 
 </details>
 
-## Training and evaluation
-
-Training recipes, the data split and the evaluation protocol are in [`docs/TRAINING.md`](docs/TRAINING.md). v1's
-training code is on `main`; v2's Open Images pipeline is on
-[`experiment/v2-openimages`](https://github.com/freeknowledge2/Object-Recognition/tree/experiment/v2-openimages).
-The official STL-10 test set is sealed in code and was used once per frozen model
-([`reports/test_access_log.jsonl`](reports/test_access_log.jsonl)). Every experiment is logged in
-[`EXPERIMENTS.md`](EXPERIMENTS.md).
+## Repository layout
 
 ```
-configs/      training configurations       evaluation/   metrics, calibration, OOD, robustness, final test
-datasets/     data loading, split, QC       release/      model packages, inference CLI and API
+configs/      training configurations       evaluation/   metrics, calibration, OOD, robustness, sealed final test
+datasets/     data loading, frozen split, QC release/      model packages, inference CLI and API
 models/       model factory                 reports/      audits, frozen manifests, test results, figures
-training/     training and validation       tests/        pytest suite
+training/     training and validation       experiments/  config, history and validation report of every run
+tools/        MODEL_ZOO.md generator        tests/        pytest suite
 ```
 
-Run the tests with `pytest -q tests`. Tests that need the dataset or weights skip and say why.
-Layout details: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
+Protocol and experiment registry: [`EXPERIMENTS.md`](EXPERIMENTS.md). Detailed v0/v1 comparison:
+[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). Charts: [`docs/FIGURES.md`](docs/FIGURES.md). How v2 was built,
+including the test-leakage check: [`reports/v2/V2_REPORT.md`](reports/v2/V2_REPORT.md). Full layout:
+[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
 
 ## Limitations
 
-- STL-10 comes from ImageNet and the backbone is ImageNet-pretrained, so absolute accuracy may be optimistic.
-- Open Images contains copies of some STL-10 test photos. They were removed from v2's training data, but heavily
+* STL-10 is drawn from ImageNet and the backbones are ImageNet-pretrained, so absolute accuracy may be optimistic.
+* Open Images contains copies of some STL-10 test photos. They were removed from v2's training data; heavily
   re-cropped copies cannot be ruled out.
-- Weak spots of v2: vertically flipped images (83%), half the object hidden (87%), heavy JPEG compression (90%).
-- Objects outside the ten classes are rejected, not recognised.
+* v2 weak spots: vertical flip (83%), 50% occlusion (87%), JPEG quality 10 (90%).
+* Objects outside the ten classes are rejected, not recognised.
 
-## Licence
+## License
 
-Code: [MIT](LICENSE). v1 and v2 weights: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), non-commercial
-use with attribution. They derive from ImageNet-pretrained weights, and ImageNet's terms allow only non-commercial
-research; no legal opinion has been obtained, so the non-commercial licence is the conservative choice. v2's extra
-training images come from Open Images (CC BY 2.0, per-image authors in the Open Images metadata). The licence of the v0
-weights is not determined.
+Code: [MIT](LICENSE). v1 and v2 weights: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). They derive
+from ImageNet-pretrained weights, whose terms allow only non-commercial research; no legal opinion has been obtained.
+v2's extra training images come from Open Images (CC BY 2.0). The licence of the v0 weights is not determined.
 
-## Citation
+## Citing
 
 ```bibtex
 @software{freeknowledge2_object_recognition,
@@ -137,8 +133,5 @@ weights is not determined.
 }
 ```
 
-Please also cite STL-10: Adam Coates, Honglak Lee, Andrew Y. Ng. *An Analysis of Single-Layer Networks in Unsupervised
-Feature Learning.* AISTATS 2011.
-
-Questions and bug reports: [GitHub issues](https://github.com/freeknowledge2/Object-Recognition/issues).
-Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md).
+STL-10: Adam Coates, Honglak Lee, Andrew Y. Ng. *An Analysis of Single-Layer Networks in Unsupervised Feature
+Learning.* AISTATS 2011.
