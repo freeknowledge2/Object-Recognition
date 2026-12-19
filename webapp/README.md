@@ -1,4 +1,4 @@
-# Model test bench
+# AI Lab: model test bench
 
 A local web page for trying the STL-10 classifiers. It replaces `gui_classifier.py` (Tkinter, v0 model only).
 

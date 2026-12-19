@@ -21,7 +21,7 @@ def _png(size=(120, 90)):
 def test_models_listing_and_index():
     j = client.get("/api/models").json()
     assert j["classes"] == CLASSES and {m["id"] for m in j["models"]} == {"v0", "v1", "v2"}
-    assert client.get("/").status_code == 200 and "Test bench" in client.get("/").text
+    assert client.get("/").status_code == 200 and "AI Lab" in client.get("/").text
 
 
 def test_rejects_non_images_and_unknown_inputs():

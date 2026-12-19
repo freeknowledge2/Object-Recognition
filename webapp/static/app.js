@@ -28,6 +28,48 @@ function guessClass(name) {
   return "";
 }
 
+/* ---------------- motion ---------------- */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const still = () => calm.matches || document.hidden;      // hidden pages get no animation frames, so jump to the end
+const EASE = "cubic-bezier(.22,1,.36,1)";
+const ease = t => 1 - Math.pow(1 - t, 4);
+function tween(ms, step) {
+  if (still()) { step(1); return () => {}; }
+  const t0 = performance.now(); let id;
+  const f = now => { const t = Math.min(1, Math.max(0, (now - t0) / ms)); step(ease(t)); if (t < 1) id = requestAnimationFrame(f); };
+  id = requestAnimationFrame(f);
+  return () => cancelAnimationFrame(id);
+}
+/* text without a figure, or a figure that counts from its previous value */
+function say(el, text, none = false) { el._stop?.(); el._v = el._to = null; el.classList.toggle("none", none); el.textContent = text; }
+function count(el, to, fmt) {
+  el._fmt = fmt;
+  if (el._to === to) { el.innerHTML = fmt(el._v); return; }
+  el._stop?.(); el.classList.remove("none");
+  const from = el._v ?? 0; el._to = to;
+  el._stop = tween(600, t => { el._v = from + (to - from) * t; el.innerHTML = el._fmt(el._v); });
+}
+/* lists are rebuilt on every render, so an entrance resumes at the age of what it shows */
+function enter(el, born, delay = 0, from = {opacity: 0, transform: "translateY(8px)"}) {
+  const age = performance.now() - born, ms = 380;
+  if (still() || !born || age > ms + delay) return;
+  el.animate([from, {opacity: 1, transform: "none"}], {duration: ms, delay, easing: EASE, fill: "backwards"}).currentTime = age;
+}
+function glide(box, el) {
+  if (!el || !el.offsetWidth) return;
+  let g = box.querySelector(":scope > .glide"); const fresh = !g;
+  if (fresh) { g = document.createElement("i"); g.className = "glide"; g.style.transition = "none"; box.prepend(g); }
+  g.style.width = el.offsetWidth + "px"; g.style.height = el.offsetHeight + "px";
+  g.style.transform = `translate(${el.offsetLeft}px,${el.offsetTop}px)`;
+  if (fresh) { g.offsetWidth; g.style.transition = ""; }
+}
+function reglide() {
+  glide($("nav.group"), $("nav .row.on"));
+  for (const s of ["#corr", "#sevs"]) glide($(s), $(s).querySelector("[aria-checked=true]"));
+}
+addEventListener("resize", reglide);
+document.fonts?.ready.then(reglide);
+
 /* ---------------- boot ---------------- */
 async function boot() {
   try { info = await (await fetch("/api/models")).json(); }
@@ -67,7 +109,7 @@ function add(files) {
   if (!imgs.length) return;
   for (const f of imgs) {
     const name = f.webkitRelativePath || f.name || "pasted image";
-    items.push({id: ++seq, file: f, name, url: URL.createObjectURL(f), truth: guessClass(name), sw: {}, err: {}});
+    items.push({id: ++seq, file: f, name, url: URL.createObjectURL(f), truth: guessClass(name), sw: {}, err: {}, born: performance.now() + Math.min(imgs.indexOf(f), 12) * 35, scored: 0});
   }
   cur = items.length - imgs.length;
   renderAll(); runAll();
@@ -104,17 +146,22 @@ async function runAll() {
       fd.append("file", next.file, next.name.split("/").pop());
       fd.append("models", set.models.join(","));
       fd.append("corruption", set.corruption);
-      next.running = true; renderTable();
+      next.running = true; renderTable(); progress();
       try {
         const r = await fetch("/api/sweep", {method: "POST", body: fd});
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || r.statusText);
-        next.sw[k] = j;
+        next.sw[k] = j; next.scored = performance.now();
       } catch (e) { next.err[k] = e.message || "Request failed"; }
       next.running = false;
       if (items.includes(next)) renderAll();
     }
-  } finally { busy = false; }
+  } finally { busy = false; progress(); }
+}
+function progress() {
+  const k = key(), done = items.filter(it => it.sw[k] || it.err[k]).length;
+  $("#prog").style.transform = `scaleX(${items.length ? Math.max(.04, done / items.length) : 0})`;
+  $("#prog").classList.toggle("run", busy && done < items.length);
 }
 
 /* ---------------- rendering ---------------- */
@@ -125,20 +172,39 @@ function renderAll() {
   ["#csv", "#json", "#clear"].forEach(s => $(s).disabled = !items.length);
 }
 
+let titled = "";
 function renderTitle() {
-  const it = items[cur];
+  const it = items[cur], t = it ? it.id : "";
+  if (titled !== t) { titled = t; if (!still()) $("#title").animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 380, easing: EASE}); }
   if (!it) { $("#title").innerHTML = `Drop an image <span>to compare the models</span>`; return; }
   const sw = sweep(it);
   const right = set.severity ? `${CORR[set.corruption]} ${set.severity}` : sw ? `${sw.width} × ${sw.height}` : "";
   $("#title").innerHTML = `${esc(it.name.split("/").pop())} <span>${esc(right)}</span>`;
 }
 
+let dealt = 0, shownAt = "";
+function dealPrints(it) {
+  const state = it ? `${it.id}|${set.corruption}|${set.severity}` : "";
+  if (!it) { dealt = 0; shownAt = ""; return; }
+  if (!still()) {
+    const o = {duration: 560, easing: EASE, fill: "backwards"};
+    if (dealt !== it.id) {
+      $(".print.back").animate({transform: ["translate(48px,-16px) rotate(6deg)", "rotate(-8deg)"], opacity: [0, 1]}, o);
+      $(".print.front").animate({transform: ["translate(72px,-24px) rotate(22deg)", "rotate(6deg)"], opacity: [0, 1]}, {...o, delay: 70});
+    } else if (shownAt !== state) $("#pstress").animate({opacity: [.25, 1]}, {duration: 320, easing: EASE});
+  }
+  dealt = it.id; shownAt = state;
+}
+
 function renderStats() {
   const it = items[cur], lv = at(it), clean = at(it, 0);
   const prints = $("#prints");
   prints.classList.toggle("empty", !it);
+  prints.classList.toggle("scanning", !!it && !lv && !it.err[key()]);
+  prints.classList.toggle("locked", !!lv);
+  dealPrints(it);
   if (!it) {
-    $("#pred").textContent = "—";
+    say($("#pred"), "No image yet", true);
     $("#predsub").textContent = "Add images with the button above, drag them here or paste them";
     $("#pclean").removeAttribute("src"); $("#pstress").removeAttribute("src"); $("#ptag").textContent = "";
   } else {
@@ -147,10 +213,11 @@ function renderStats() {
     if (shown) $("#pstress").src = shown; else $("#pstress").src = it.url;
     if (behind) $("#pclean").src = behind; else $("#pclean").removeAttribute("src");
     $("#ptag").textContent = set.severity ? `${CORR[set.corruption].toLowerCase()} ${set.severity}` : "clean";
-    if (!lv) { $("#pred").textContent = it.err[key()] ? "Error" : "…"; $("#predsub").textContent = it.err[key()] || "Running the models"; }
+    if (!lv) { say($("#pred"), it.err[key()] ? "Error" : "Looking", true); $("#predsub").textContent = it.err[key()] || "Running the models"; }
     else {
       const rs = lv.results, r = rs[0];
-      $("#pred").textContent = label(r);
+      const p = $("#pred");
+      if (p.textContent !== label(r)) { say(p, label(r)); if (!still()) p.animate({opacity: [0, 1], transform: ["translateY(10px)", "none"]}, {duration: 380, easing: EASE}); }
       const labels = new Set(rs.map(label));
       let sub = `<span class="${r.abstain ? "down" : "up"}">${pct(r.probability)}</span> ${esc(r.model)}`;
       if (rs.length > 1) sub += labels.size === 1 ? `, all ${rs.length} agree`
@@ -161,19 +228,19 @@ function renderStats() {
   }
   // agreement over all scored images at this severity
   const done = items.filter(i => at(i));
-  if (set.models.length < 2) { $("#agree").textContent = "—"; $("#agreesub").textContent = "Select two or more models"; }
-  else if (!done.length) { $("#agree").textContent = "—"; $("#agreesub").textContent = "No images scored yet"; }
+  if (set.models.length < 2) { say($("#agree"), "One model", true); $("#agreesub").textContent = "Select two or more models"; }
+  else if (!done.length) { say($("#agree"), "Waiting", true); $("#agreesub").textContent = "No images scored yet"; }
   else {
     const n = done.filter(i => new Set(at(i).results.map(label)).size === 1).length;
-    $("#agree").innerHTML = `${n} <small>of ${done.length}</small>`;
+    count($("#agree"), n, v => `${Math.round(v)} <small>of ${done.length}</small>`);
     $("#agreesub").textContent = set.severity ? `images at ${CORR[set.corruption].toLowerCase()} ${set.severity}` : "clean images";
   }
   // latency of the lead model
   const ms = done.map(i => at(i).results[0].ms);
   if (ms.length) {
-    $("#lat").innerHTML = `${Math.round(ms.reduce((a, b) => a + b, 0) / ms.length)} <small>ms</small>`;
+    count($("#lat"), Math.round(ms.reduce((a, b) => a + b, 0) / ms.length), v => `${Math.round(v)} <small>ms</small>`);
     $("#latsub").textContent = `${lead()} per image, ${info.device.toUpperCase()}`;
-  } else { $("#lat").textContent = "—"; $("#latsub").textContent = "per image"; }
+  } else { say($("#lat"), "Waiting", true); $("#latsub").textContent = "per image"; }
 }
 
 /* robustness: share of images each model gets right at every severity */
@@ -208,20 +275,23 @@ function smooth(pts, lo = -1e9, hi = 1e9) {
 }
 
 function renderChart() {
-  $("#corr").innerHTML = info.corruptions.map(c =>
-    `<button type="button" role="radio" data-c="${c}" aria-checked="${c === set.corruption}">${CORR[c] || c}</button>`).join("");
-  $("#sevs").innerHTML = [0, 1, 2, 3, 4, 5].map(s =>
-    `<button type="button" role="radio" data-s="${s}" aria-checked="${s === set.severity}">${s ? s : "Clean"}</button>`).join("");
+  if (!$("#corr button")) {
+    $("#corr").innerHTML = info.corruptions.map(c => `<button type="button" role="radio" data-c="${c}">${CORR[c] || c}</button>`).join("");
+    $("#sevs").innerHTML = [0, 1, 2, 3, 4, 5].map(s => `<button type="button" role="radio" data-s="${s}">${s ? s : "Clean"}</button>`).join("");
+  }
+  for (const b of $("#corr").querySelectorAll("button")) b.setAttribute("aria-checked", b.dataset.c === set.corruption);
+  for (const b of $("#sevs").querySelectorAll("button")) b.setAttribute("aria-checked", +b.dataset.s === set.severity);
+  reglide();
   $("#legend").innerHTML = set.models.map(m => `<span><i style="--c:${COLOR[m]}"></i>${esc(m)} accuracy</span>`).join("")
     + `<span class="g"><i></i>answers unknown, below the line</span>`;
   const cs = curves(), svg = $("#chart");
   if (!cs) {
-    $("#rfig").textContent = "—";
+    say($("#rfig"), "No curves yet", true);
     $("#rsub").textContent = "Accuracy as the images get worse";
-    svg.innerHTML = ""; drawEmpty(svg); return;
+    stopChart(); shown = null; drawEmpty(svg); return;
   }
   const L = cs.find(c => c.m === lead()), last = L.acc[5];
-  $("#rfig").innerHTML = `${(last * 100).toFixed(1)}% <small>${esc(lead())} at ${CORR[set.corruption].toLowerCase()} 5</small>`;
+  count($("#rfig"), last * 100, v => `${v.toFixed(1)}% <small>${esc(lead())} at ${CORR[set.corruption].toLowerCase()} 5</small>`);
   const others = cs.filter(c => c !== L);
   if (others.length) {
     const w = others.reduce((a, b) => (a.acc[5] < b.acc[5] ? a : b));
@@ -231,16 +301,34 @@ function renderChart() {
     const d = (last - L.acc[0]) * 100;
     $("#rsub").innerHTML = `<span class="${d < -0.05 ? "down" : ""}">${d.toFixed(1)} pts</span> vs clean, over ${L.n} image${L.n > 1 ? "s" : ""}`;
   }
-  draw(svg, cs);
+  moveChart(svg, cs);
 }
 
-function drawEmpty(svg) { svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" class="ax">Curves appear once images are scored</text>`; }
+/* the curves move from the values on screen to the new ones; a new model rises from the zero line */
+let shown = null, stopChart = () => {}, chartGoal = "";
+function moveChart(svg, cs) {
+  const goal = JSON.stringify([cs, set.severity]);
+  if (shown && goal === chartGoal) return;
+  chartGoal = goal; stopChart();
+  const old = shown, zero = [0, 0, 0, 0, 0, 0], mix = (a, b, t) => b.map((v, i) => a[i] + (v - a[i]) * t);
+  const from = cs.map(c => old?.cs.find(o => o.m === c.m) || {acc: zero, unk: zero});
+  const s0 = old ? old.sev : set.severity, s1 = set.severity, um = scaleOf(cs);
+  stopChart = tween(old ? 520 : 900, t => {
+    shown = {cs: cs.map((c, i) => ({...c, acc: mix(from[i].acc, c.acc, t), unk: mix(from[i].unk, c.unk, t)})), sev: s0 + (s1 - s0) * t, um};
+    draw(svg, shown);
+  });
+}
+const scaleOf = cs => { const u = Math.max(0.25, ...cs.flatMap(c => c.unk)); return u <= 0.25 ? 0.25 : u <= 0.5 ? 0.5 : 1; };
+const between = (a, s) => { const i = Math.min(4, Math.floor(s)); return a[i] + (a[i + 1] - a[i]) * (s - i); };
 
-function draw(svg, cs) {
+function drawEmpty(svg) {
+  draw(svg, {cs: [], sev: set.severity, um: 0.25});
+  svg.innerHTML += `<text x="50%" y="32%" text-anchor="middle" class="note">Add images to see where each model starts to fail</text>`;
+}
+
+function draw(svg, {cs, sev, um}) {
   const W = svg.clientWidth || 800, H = svg.clientHeight || 340, P = 44;
   const top = 12, mid = Math.round(H * 0.6), bot = H - 12;
-  const umax = Math.max(0.25, ...cs.flatMap(c => c.unk));
-  const um = umax <= 0.25 ? 0.25 : umax <= 0.5 ? 0.5 : 1;
   const X = i => P + (W - P) * (i + 0.5) / 6;
   const Ya = v => mid - 10 - (mid - 10 - top) * v;
   const Yu = v => mid + 10 + (bot - mid - 10) * v / um;
@@ -248,16 +336,16 @@ function draw(svg, cs) {
   for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<line class="grid" x1="${P}" x2="${W}" y1="${Ya(v)}" y2="${Ya(v)}"/><text class="ax" x="${P - 10}" y="${Ya(v) + 4}" text-anchor="end">${v * 100}%</text>`;
   for (const v of [um / 2, um]) g += `<line class="grid" x1="${P}" x2="${W}" y1="${Yu(v)}" y2="${Yu(v)}"/><text class="ax" x="${P - 10}" y="${Yu(v) + 4}" text-anchor="end">${v * 100}%</text>`;
   g += `<line class="zero" x1="${P}" x2="${W}" y1="${Yu(0)}" y2="${Yu(0)}"/>`;
-  g += `<line class="cursor" x1="${X(set.severity)}" x2="${X(set.severity)}" y1="${top}" y2="${bot}"/>`;
+  g += `<line class="cursor" x1="${X(sev)}" x2="${X(sev)}" y1="${top}" y2="${bot}"/>`;
   for (const c of cs) g += `<path class="under ${c.m === lead() ? "hi" : ""}" d="${smooth(c.unk.map((v, i) => [X(i), Yu(v)]), Yu(0), Yu(um))}"/>`;
   for (const c of [...cs].reverse()) {
     g += `<path class="line" stroke="${HEX[c.m]}" d="${smooth(c.acc.map((v, i) => [X(i), Ya(v)]), Ya(1), Ya(0))}"/>`;
-    g += `<circle class="pt" r="4.5" fill="${HEX[c.m]}" cx="${X(set.severity)}" cy="${Ya(c.acc[set.severity])}"/>`;
+    g += `<circle class="pt" r="4.5" fill="${HEX[c.m]}" cx="${X(sev)}" cy="${Ya(between(c.acc, sev))}"/>`;
   }
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = g;
 }
-const chartObs = new ResizeObserver(() => { const cs = info && curves(); if (cs) draw($("#chart"), cs); });
+const chartObs = new ResizeObserver(() => { if (!info) return; if (shown) draw($("#chart"), shown); else drawEmpty($("#chart")); reglide(); });
 chartObs.observe($("#chart"));
 
 $("#corr").onclick = e => { const b = e.target.closest("button"); if (!b) return; set.corruption = b.dataset.c; save(); renderAll(); runAll(); };
@@ -271,10 +359,22 @@ function renderProbs() {
   let idx = base.map((p, i) => i).sort((a, b) => base[b] - base[a]).slice(0, 5);
   const ti = info.classes.indexOf(it.truth);
   if (ti >= 0 && !idx.includes(ti)) idx.push(ti);
+  const was = {}, tops = {};
+  for (const i of $("#plist").querySelectorAll("i[data-k]")) was[i.dataset.k] = getComputedStyle(i).transform;
+  for (const r of $("#plist").querySelectorAll(".prow")) tops[r.dataset.ci] = r.offsetTop;
   $("#plist").innerHTML = idx.map((ci, n) => `
-    <div class="prow ${n === 0 ? "top" : ""} ${ci === ti ? "truth" : ""}"><span class="cl">${esc(info.classes[ci])}</span>
-      ${rs.map(r => `<div class="pb" title="${esc(r.model)}"><span class="t"><i style="--c:${COLOR[r.model]};transform:scaleX(${r.probs[ci].toFixed(4)})"></i></span><span class="v">${pct(r.probs[ci])}</span></div>`).join("")}
+    <div data-ci="${ci}" class="prow ${n === 0 ? "top" : ""} ${ci === ti ? "truth" : ""}"><span class="cl">${esc(info.classes[ci])}</span>
+      ${rs.map(r => `<div class="pb" title="${esc(r.model)}"><span class="t"><i data-k="${ci}|${esc(r.model)}" style="--c:${COLOR[r.model]};transform:scaleX(${r.probs[ci].toFixed(4)})"></i></span><span class="v">${pct(r.probs[ci])}</span></div>`).join("")}
     </div>`).join("");
+  if (still()) return;
+  for (const i of $("#plist").querySelectorAll("i[data-k]")) {
+    const from = was[i.dataset.k] || "scaleX(0)", to = i.style.transform;
+    i.animate({transform: [from, to]}, {duration: 600, easing: EASE});
+  }
+  for (const r of $("#plist").querySelectorAll(".prow")) {
+    const d = tops[r.dataset.ci] - r.offsetTop;
+    if (d) r.animate({transform: [`translateY(${d}px)`, "none"]}, {duration: 420, easing: EASE});
+  }
 }
 
 function renderTable() {
@@ -294,6 +394,11 @@ function renderTable() {
     return `<tr data-i="${i}" aria-current="${i === cur}"><td><span class="thumb"><img src="${it.url}" alt=""><span>${esc(it.name.split("/").pop())}</span></span></td>
       <td><select data-t="${i}" aria-label="True class">${opts(it.truth)}</select></td>${cells}</tr>`;
   }).join("") || `<tr><td colspan="${2 + set.models.length}" class="empty">${items.length ? "No image matches the search" : "No images yet"}</td></tr>`;
+  for (const tr of $("#table tbody").querySelectorAll("tr[data-i]")) {
+    const it = items[+tr.dataset.i];
+    enter(tr, it.born);
+    if (it.scored) tr.querySelectorAll(".pr").forEach((c, n) => enter(c, it.scored, n * 60, {opacity: 0, transform: "translateX(-6px)"}));
+  }
 }
 $("#table").onclick = e => { if (e.target.closest("select")) return; const tr = e.target.closest("tbody tr[data-i]"); if (tr) select(+tr.dataset.i); };
 $("#table").onchange = e => { const s = e.target.closest("select[data-t]"); if (!s) return; items[+s.dataset.t].truth = s.value; renderAll(); };
@@ -340,6 +445,7 @@ function mark(n) {
     if (x === n) x.a.setAttribute("aria-current", "true"); else x.a.removeAttribute("aria-current");
   }
   $("#crumb").innerHTML = n.a.querySelector(".ico").outerHTML + esc(n.a.dataset.name);
+  reglide();
 }
 function markHash() {
   const n = navs.find(x => x.a.getAttribute("href") === location.hash);

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test bench</title>
+<title>AI Lab</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=3">
 </head>
 <body>
 <div class="shell">
   <aside class="side"><div class="side-in">
     <div class="brand">
       <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.2" fill="var(--v2)"/></svg>
-      <span>Test bench</span>
+      <span>AI Lab</span>
     </div>
 
     <label class="search" for="q">
@@ -50,6 +50,7 @@
         Add images
         <input type="file" id="file" accept="image/*" multiple>
       </label>
+      <i class="prog" id="prog" aria-hidden="true"></i>
     </header>
 
     <h1 class="title" id="title">Drop an image <span>to compare the models</span></h1>
@@ -58,22 +59,22 @@
       <article class="card stat hero">
         <div class="stat-text">
           <h3>Prediction</h3>
-          <p class="fig" id="pred">—</p>
+          <p class="fig none" id="pred">No image yet</p>
           <p class="delta" id="predsub">Add images with the button above, drag them here or paste them</p>
         </div>
         <div class="prints" id="prints" aria-hidden="true">
           <div class="print back"><img id="pclean" alt=""></div>
-          <div class="print front"><img id="pstress" alt=""><span class="tag" id="ptag"></span></div>
+          <div class="print front"><img id="pstress" alt=""><i class="scan"></i><svg class="lock" viewBox="0 0 100 96" preserveAspectRatio="none"><path d="M4 20V4h16M80 4h16v16M96 76v16H80M20 92H4V76"/></svg><span class="tag" id="ptag"></span></div>
         </div>
       </article>
       <article class="card stat">
         <h3>Models agree</h3>
-        <p class="fig" id="agree">—</p>
+        <p class="fig none" id="agree">Waiting</p>
         <p class="delta" id="agreesub">on the clean images</p>
       </article>
       <article class="card stat">
         <h3>Latency</h3>
-        <p class="fig" id="lat">—</p>
+        <p class="fig none" id="lat">Waiting</p>
         <p class="delta" id="latsub">per image</p>
       </article>
     </section>
@@ -82,7 +83,7 @@
       <div class="chart-head">
         <div>
           <h3 id="h-robust">Robustness</h3>
-          <p class="fig" id="rfig">—</p>
+          <p class="fig none" id="rfig">No curves yet</p>
           <p class="delta" id="rsub">Accuracy as the images get worse</p>
         </div>
         <div class="seg" id="corr" role="radiogroup" aria-label="Corruption"></div>
@@ -113,6 +114,6 @@
   </main>
 </div>
 <div class="dropveil" id="veil" hidden><p>Drop to add images</p></div>
-<script src="/static/app.js?v=2"></script>
+<script src="/static/app.js?v=3"></script>
 </body>
 </html>
