@@ -331,5 +331,36 @@ new MutationObserver(() => {
   }
 }).observe($("#table"), {childList: true, subtree: true});
 
+/* ---------------- navigation: mark the section being viewed ---------------- */
+const navs = [...document.querySelectorAll("nav .row[href^='#']")].map(a => ({a, el: $(a.getAttribute("href"))}));
+let pinned = false;   // a clicked section stays marked until the user scrolls, also when the page is too short to reach it
+function mark(n) {
+  for (const x of navs) {
+    x.a.classList.toggle("on", x === n);
+    if (x === n) x.a.setAttribute("aria-current", "true"); else x.a.removeAttribute("aria-current");
+  }
+  $("#crumb").innerHTML = n.a.querySelector(".ico").outerHTML + esc(n.a.dataset.name);
+}
+function markHash() {
+  const n = navs.find(x => x.a.getAttribute("href") === location.hash);
+  if (n) { pinned = true; mark(n); }
+}
+function markScroll() {
+  if (pinned) return;
+  if (scrollY < 8) return mark(navs[0]);
+  const line = innerHeight * .4;
+  let best = navs[0], top = -Infinity;
+  for (const n of navs.slice(1)) {
+    const t = n.el.getBoundingClientRect().top;
+    if (t <= line && t > top) { best = n; top = t; }    // side by side sections: the first one wins
+  }
+  mark(best);
+}
+for (const n of navs) n.a.addEventListener("click", () => { pinned = true; mark(n); });
+for (const t of ["wheel", "touchmove", "pointerdown", "keydown"]) addEventListener(t, () => { pinned = false; }, {passive: true});
+addEventListener("hashchange", markHash);
+addEventListener("scroll", markScroll, {passive: true});
+markHash();
+
 boot();
 }
