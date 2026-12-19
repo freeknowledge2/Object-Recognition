@@ -26,4 +26,4 @@ Robustness by corruption group (STL-10 test):
 | lowres | 45.28% | 93.46% | 94.55% |
 | light | 87.34% | 98.37% | 98.54% |
 | geometry | 55.06% | 90.63% | 90.47% |
-The Open Images test comes from the same collection as v2's extra training data, so it favours v2; the CIFAR-10, Caltech-101 and Imagewoof sets are independent of all three training sets.
+The Open Images test comes from the same collection as v2's extra training data, so it favours v2; the CIFAR-10, Caltech-101 and Imagewoof sets were not used for training, but Imagewoof is a subset of ImageNet, on which the backbones were pretrained.

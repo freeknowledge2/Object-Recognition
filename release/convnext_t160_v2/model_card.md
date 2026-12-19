@@ -15,15 +15,17 @@ half-epoch head warm-up, cosine schedule, 12 epochs, label smoothing 0.1, stocha
 square-root class-rebalanced sampling with STL-10 images ×3; augmentation as v1 (RandomResizedCrop, flip, colour jitter,
 blur/down-sampling/noise/JPEG degradations, MixUp 0.2, RandomErasing 0.25). 2× T4, about 50 minutes.
 
-**Outputs:** probabilities calibrated with T = 0.664 (fitted on STL-10 val) and an abstain flag (Mahalanobis distance
-to class means of the STL-10 training features; threshold keeps 95% of val images).
+**Outputs:** probabilities scaled with T = 0.664 (fitted on STL-10 val) and an abstain flag (negative
+squared Mahalanobis distance to the nearest class mean of the STL-10 training features; abstains below a threshold that keeps
+95% of val images).
 
 **Results (official test sets, measured once):** STL-10 test 98.95% [98.74–99.17] (v1 98.88%); CIFAR-10 9 classes 95.7%
 (v1 91.2%); Caltech-101 in-class 99.0% (v1 96.6%); mean over 25 corruptions 94.7% (v1 94.4%). Full table:
 `evaluation_report.md`; write-up: `reports/v2/V2_REPORT.md`.
 
 **Limitations:** softmax-confidence OOD is weaker than v1 (Caltech AUROC 0.983 vs 0.995), use the `abstain` flag;
-about 4% of valid images are rejected at the frozen threshold; pretraining data (ImageNet) may overlap STL-10;
+about 4% of valid images are rejected at the frozen threshold; unknown objects
+can be accepted (1 of 1,400 Caltech-101 test images; near-class objects were not tested); pretraining data (ImageNet) may overlap STL-10;
 near-duplicate removal used a similarity threshold and cannot exclude heavily re-cropped copies.
 
 **Weights:** `best_model.pt` in this directory (state_dict, Git LFS, 111 MB), SHA-256

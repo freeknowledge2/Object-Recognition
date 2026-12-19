@@ -1,7 +1,7 @@
 """Comparison figures for the three models: original v0, release v1 and v2 (Open Images).
 
 Every plotted number is read from measured result files in this repository:
-  reports/final_test_v2_convnext_t160_oi_v2_s42.json  (one-shot final test: all three models scored by the same code
+  reports/final_test_v2_convnext_t160_oi_v2_s42.json  (joint final test: all three models scored by the same code
                                                        on the same images, including OOD and Open Images test crops)
   reports/baseline_original_history.json              (v0 training log, from the original audit)
   release/convnext_t160_v1/training_history.csv       (v1 training log)
@@ -27,7 +27,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
-R = json.loads((ROOT / "reports/final_test_v2_convnext_t160_oi_v2_s42.json").read_text())["models"]
+R = json.loads((ROOT / "reports/final_test_v2_convnext_t160_oi_v2_s42.json").read_text(encoding="utf-8"))["models"]
 KEYS = ["original", "v1", "v2"]
 M = [R[k] for k in KEYS]
 NAMES = ["v0 original", "v1 release", "v2 + Open Images"]
@@ -36,7 +36,7 @@ SHORT = ["v0", "v1", "v2"]
 MARK = ["o", "s", "D"]                     # shape is a second encoding next to colour
 CLASSES = ["airplane", "bird", "car", "cat", "deer", "dog", "horse", "monkey", "ship", "truck"]
 NOTE_TEST = ("Official STL-10 test set (8,000 images); all three models scored by the same code on the same images, "
-             "once, after each model was frozen.")
+             "after each model was frozen.")
 
 # Series colours: validated categorical slots 1-3 of the dataviz reference palette (all-pairs check passes in both modes).
 THEMES = {
@@ -150,11 +150,11 @@ def headline(theme):
     ax = fig.add_axes([0.25, 0.15, 0.53, 0.6])
     dotrows(ax, [r[0] for r in rows], series, xlim=(28, 101), cols=[1.13, 1.24, 1.35],
             sublabels=[r[1] for r in rows])
-    ax.set_xlabel("Top-1 accuracy (%)")
-    header(fig, "v2 ties v1 on STL-10 and generalises better beyond it",
+    ax.set_xlabel("Accuracy (%); balanced accuracy for Open Images")
+    header(fig, "v2 and v1 are close on STL-10; v2 is more accurate on the other test sets",
            "Accuracy on the STL-10 test set and on four other test sets. Bold = best of the three.")
-    footer(fig, "* v2 was trained on other images from Open Images, so that row favours v2. CIFAR-10, Caltech-101 and "
-                "Imagewoof are independent of all three training sets.")
+    footer(fig, "* v2 was trained on other images from Open Images, so that row favours v2. No model was trained on CIFAR-10, "
+                "Caltech-101 or Imagewoof,\nbut Imagewoof is part of ImageNet, used to pretrain all three.")
     save(fig, "01_headline_accuracy", theme)
 
 
@@ -373,7 +373,7 @@ def calibration(theme):
 
 # ---------------------------------------------------------------- 7. OOD
 def ood(theme):
-    sets = [("caltech_ood_test", "Caltech-101, 1,400 images\nof unseen categories"), ("synthetic", "Synthetic: noise,\ntextures, blank images")]
+    sets = [("caltech_ood_test", "Caltech-101, 1,400 images\nof unseen categories"), ("synthetic", "Synthetic: 200 noise and\n100 solid-colour images")]
     det = ["msp", "mahalanobis", "mahalanobis"]   # v0 has no OOD head: max-softmax is its natural detector
     fig = plt.figure(figsize=(12, 6.0))
     axes = [fig.add_axes([0.2, 0.17, 0.33, 0.5]), fig.add_axes([0.64, 0.17, 0.33, 0.5])]
@@ -398,9 +398,9 @@ def ood(theme):
         ax.set_xlim(*xlim)
         ax.set_xlabel(xl)
         panel_title(ax, title, 12)
-    header(fig, "v1 and v2 recognise images that belong to none of the ten classes",
+    header(fig, "v1 and v2 separate the ten classes from the unrelated images tested here",
            "Out-of-distribution detection. v0: max-softmax score (it has no unknown output). v1, v2: shipped Mahalanobis detector.")
-    footer(fig, "Same one-shot evaluation as the test results; abstention thresholds were chosen on validation data only.")
+    footer(fig, "Same run as the test results; categories close to the ten classes were left out. Abstention thresholds were chosen on validation data only.")
     save(fig, "07_ood_detection", theme)
 
 

@@ -2,7 +2,21 @@
 
 All notable changes to this project are documented here. Dates are UTC.
 
-## [Unreleased] — branch `docs/technical-model-zoo`
+## [Unreleased] — corrections, 2026-12-19
+
+No change to weights, thresholds, result files or predictions.
+
+### Fixed
+- Documentation said the model abstains when the score is *above* the threshold. It abstains *below* it, as the code always did.
+- `MODEL_ZOO.md`: the CIFAR-10 class left out is `frog`, not `monkey`; Open Images accuracy and balanced accuracy are shown separately.
+- `tools/make_model_zoo.py` always writes UTF-8 and forward slashes; on Windows its output differed from the committed file.
+- v1 and v2 are no longer described as tied, nor the test set as opened once: v1 was scored twice (see `reports/test_access_log.jsonl`).
+- Claims that every unknown object is rejected were replaced by the measured acceptance counts.
+
+### Added
+- `tests/test_abstain_rule.py`: score definition, both sides of the threshold, equality, generator output.
+
+## Merged by pull request #6 (2026-12-19), branch `docs/technical-model-zoo`
 
 ### Removed
 - Tkinter desktop GUI of the original model (`gui_classifier.py`, `test_gui.py`) and its `tk` dependency. The
