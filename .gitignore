@@ -34,7 +34,7 @@ env/
 *~
 pyrightconfig.json
 
-# Dataset - IGNORUJ WSZYSTKIE OBRAZY
+# Datasets and images
 train_images/
 test_images/
 unlabeled_images/
@@ -46,13 +46,13 @@ data/
 *.gif
 *.tiff
 
-# Modele - opcjonalnie odkomentuj jeÅ›li chcesz ignorowaÄ‡
+# Model weights: uncomment to ignore
 # *.pt
 # *.pth
 # checkpoints/
 # best_model_STL10.pt
 
-# Wyniki
+# Outputs
 *.log
 training_results.png
 wandb/
@@ -77,7 +77,7 @@ release/convnext_t160_v1/best_model.pt
 # Comparison figures committed on purpose
 !reports/figures/*.png
 
-# Private web interface, documentation, exports and recordings
+# Local-only tools and outputs (never committed)
 webapp/
 browser/
 .openai/

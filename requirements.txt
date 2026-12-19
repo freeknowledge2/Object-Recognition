@@ -1,11 +1,5 @@
+# Dependencies of the original v0 command-line script (predict_simple.py).
+# The release models use requirements-release.txt; training uses requirements-train.txt.
 torch>=1.12.0
 torchvision>=0.13.0
-tqdm
-numpy
-scikit-learn
-matplotlib
 Pillow
-pandas
-tensorboard
-opencv-python
-tk

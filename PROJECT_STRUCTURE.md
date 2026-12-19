@@ -2,7 +2,8 @@
 
 ```
 Object-Recognition/
-├── README.md                     overview, quick start, results
+├── README.md                     overview, installation, getting started
+├── MODEL_ZOO.md                  released models and all baselines with benchmarks (generated)
 ├── EXPERIMENTS.md                experiment protocol and registry of every run (validation only)
 ├── CHANGELOG.md                  release history
 ├── CONTRIBUTING.md               how to contribute
@@ -10,15 +11,13 @@ Object-Recognition/
 ├── PROJECT_STATUS.md             current status and open decisions
 ├── GIT_SETUP.md                  Git and Git LFS notes for this repository
 ├── LICENSE                       MIT (code only; see README for the weights)
-├── requirements.txt              dependencies of the original GUI / CLI
+├── requirements.txt              dependencies of the original v0 CLI (predict_simple.py)
 ├── requirements-train.txt        dependency ranges for the training pipeline
 ├── requirements-release.txt      exact versions used for the v1 release build and the tests
 ├── .gitattributes                LF line endings; *.pt and *.pth stored with Git LFS
 ├── .gitignore                    excludes datasets, run outputs and new checkpoints
 │
 ├── predict_simple.py             original model (v0): classify one image from the command line
-├── gui_classifier.py             original model (v0): Tkinter desktop GUI
-├── test_gui.py                   checks Tkinter, Pillow and PyTorch imports, then starts the GUI (manual script, not pytest)
 ├── best_model_STL10.pt           original v0 weights (Git LFS, ~297 MB)
 ├── checkpoints/
 │   └── baseline_original.pt      byte-identical copy of best_model_STL10.pt (same LFS object) used by the pipeline
@@ -45,9 +44,10 @@ Object-Recognition/
 │   ├── final_test.py             one-shot official test evaluation from a frozen manifest
 │   └── reproduce_baseline.py     re-evaluates the original model (must give 0.919625)
 ├── release/
-│   ├── convnext_t160_v1/         v1 package WITHOUT weights: config, preprocessing, class mapping,
-│   │                             OOD statistics, model card, evaluation report, training history
-│   ├── predict.py                v1 inference CLI and `Predictor` API
+│   ├── convnext_t160_v1/         v1 package WITHOUT weights (weights on Hugging Face): config, preprocessing,
+│   │                             class mapping, OOD statistics, model card, evaluation report, training history
+│   ├── convnext_t160_v2/         v2 package including weights (Git LFS)
+│   ├── predict.py                inference CLI and `Predictor` API (v1 and v2)
 │   ├── build_release.py          builds the package from the frozen manifest
 │   └── reproduce_eval.py         re-checks released numbers
 ├── experiments/
@@ -57,11 +57,13 @@ Object-Recognition/
 │   └── hw_benchmark/out/         hardware benchmark output incl. full pip freeze of the Kaggle image
 ├── reports/                      audits, frozen manifest, final test results, test access log (see reports/README.md)
 ├── kaggle/job.py                 runs commands on Kaggle 2× T4 at an exact commit
-├── tests/                        pytest suite (test_pipeline.py, test_release.py)
+├── tools/make_model_zoo.py       regenerates MODEL_ZOO.md from the committed result files
+├── tests/                        pytest suite (test_pipeline.py, test_release.py, test_release_v2.py)
 ├── docs/
 │   ├── TRAINING.md               training and evaluation guide
 │   ├── API.md                    Python API
-│   └── BENCHMARKS.md             measured results
+│   ├── BENCHMARKS.md             measured results, v0 vs v1 in detail
+│   └── FIGURES.md                comparison charts
 └── .github/                      issue and pull request templates
 ```
 
