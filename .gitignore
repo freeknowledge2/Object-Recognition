@@ -46,7 +46,7 @@ data/
 *.gif
 *.tiff
 
-# Modele - opcjonalnie odkomentuj jeśli chcesz ignorować
+# Modele - opcjonalnie odkomentuj jeÅ›li chcesz ignorowaÄ‡
 # *.pt
 # *.pth
 # checkpoints/
@@ -74,6 +74,61 @@ checkpoints/*.pt
 # v1 weights are distributed via Hugging Face, not git
 release/convnext_t160_v1/best_model.pt
 
-# Comparison figures and AI Lab screenshots committed on purpose
+# Comparison figures committed on purpose
 !reports/figures/*.png
-!docs/ai-lab/*.png
+
+# Private web interface, documentation, exports and recordings
+webapp/
+browser/
+.openai/
+[Aa][Ii]-[Ll]ab*/
+[Aa][Ii]_[Ll]ab*/
+[Aa][Ii]_[Ll][Aa][Bb].md
+test_webapp.py
+uruchom.py
+uruchom_api.py
+uploads/
+exports/
+private/
+*.mp4
+*.webm
+*.mov
+*.har
+*.zip
+*.tar.gz
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.npmrc
+.pypirc
+.netrc
+.aws/
+.ssh/
+id_rsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+kaggle.json
+credentials*.json
+*service-account*.json
+*service_account*.json
+*client_secret*.json
+token.json
+secrets/
+secrets.*
+*.local
+*.local.*
+*.sqlite*
+*.db
+*.dump
+*.tfstate*
