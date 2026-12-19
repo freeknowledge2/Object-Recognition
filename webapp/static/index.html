@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/app.css?v=3">
+</head>
+<body>
+<div class="shell">
+  <aside class="side"><div class="side-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.2" fill="var(--v2)"/></svg>
+      <span>AI Lab</span>
+    </div>
+
+    <label class="search" for="q">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Search images" autocomplete="off">
+      <kbd>/</kbd>
+    </label>
+
+    <nav class="group" aria-labelledby="h-nav">
+      <h2 id="h-nav">Navigation</h2>
+      <a class="row on" href="#top" data-name="Overview" aria-current="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a class="row" href="#robust" data-name="Robustness"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Robustness</a>
+      <a class="row" href="#probs" data-name="Probabilities"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h4"/><path d="M7 11h8"/><path d="M7 6h12"/></svg>Probabilities</a>
+      <a class="row" href="#images" data-name="Images"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Images<span class="n" id="nimg">0</span></a>
+      <a class="row" href="/api/docs" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>API docs</a>
+    </nav>
+
+    <div class="group" aria-labelledby="h-models">
+      <h2 id="h-models">Models</h2>
+      <div id="models"></div>
+      <p class="hint">STL-10 test accuracy on the right. Click a model to add or remove it</p>
+    </div>
+
+    <p class="sys" id="sys">Connecting</p>
+  </div></aside>
+
+  <main class="main" id="top">
+    <header class="bar">
+      <div class="crumb" id="crumb"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Overview</div>
+      <label class="btn primary" for="file">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+        Add images
+        <input type="file" id="file" accept="image/*" multiple>
+      </label>
+      <i class="prog" id="prog" aria-hidden="true"></i>
+    </header>
+
+    <h1 class="title" id="title">Drop an image <span>to compare the models</span></h1>
+
+    <section class="stats">
+      <article class="card stat hero">
+        <div class="stat-text">
+          <h3>Prediction</h3>
+          <p class="fig none" id="pred">No image yet</p>
+          <p class="delta" id="predsub">Add images with the button above, drag them here or paste them</p>
+        </div>
+        <div class="prints" id="prints" aria-hidden="true">
+          <div class="print back"><img id="pclean" alt=""></div>
+          <div class="print front"><img id="pstress" alt=""><i class="scan"></i><svg class="lock" viewBox="0 0 100 96" preserveAspectRatio="none"><path d="M4 20V4h16M80 4h16v16M96 76v16H80M20 92H4V76"/></svg><span class="tag" id="ptag"></span></div>
+        </div>
+      </article>
+      <article class="card stat">
+        <h3>Models agree</h3>
+        <p class="fig none" id="agree">Waiting</p>
+        <p class="delta" id="agreesub">on the clean images</p>
+      </article>
+      <article class="card stat">
+        <h3>Latency</h3>
+        <p class="fig none" id="lat">Waiting</p>
+        <p class="delta" id="latsub">per image</p>
+      </article>
+    </section>
+
+    <section class="card chartcard" id="robust" aria-labelledby="h-robust">
+      <div class="chart-head">
+        <div>
+          <h3 id="h-robust">Robustness</h3>
+          <p class="fig none" id="rfig">No curves yet</p>
+          <p class="delta" id="rsub">Accuracy as the images get worse</p>
+        </div>
+        <div class="seg" id="corr" role="radiogroup" aria-label="Corruption"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <svg class="chart" id="chart" role="img" aria-label="Accuracy and unknown rate by corruption severity"></svg>
+      <div class="sevs" id="sevs" role="radiogroup" aria-label="Severity shown above"></div>
+    </section>
+
+    <section class="lower">
+      <article class="card" id="probs" aria-labelledby="h-probs">
+        <div class="card-head"><h3 id="h-probs">Class probabilities</h3><span class="meta" id="probsmeta"></span></div>
+        <div id="plist" class="plist"><p class="empty">Pick an image to see how sure each model is</p></div>
+      </article>
+      <article class="card" id="images" aria-labelledby="h-images">
+        <div class="card-head">
+          <h3 id="h-images">Images</h3>
+          <div class="actions">
+            <button class="btn" id="csv" type="button" disabled>CSV</button>
+            <button class="btn" id="json" type="button" disabled>JSON</button>
+            <button class="btn" id="clear" type="button" disabled>Clear</button>
+          </div>
+        </div>
+        <div class="scroll"><table class="stack" id="table"><thead></thead><tbody></tbody></table></div>
+        <p class="foot">Runs on this machine, images are not uploaded anywhere. <kbd>↑</kbd><kbd>↓</kbd> next image, <kbd>Del</kbd> removes it</p>
+      </article>
+    </section>
+  </main>
+</div>
+<div class="dropveil" id="veil" hidden><p>Drop to add images</p></div>
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>
