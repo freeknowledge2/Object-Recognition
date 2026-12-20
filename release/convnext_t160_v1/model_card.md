@@ -16,18 +16,19 @@ synthetic degradations (blur, down-sampling, noise, JPEG) + MixUp 0.2 + RandomEr
 
 **Preprocessing:** RGB → resize shorter side to 160 (bicubic) → centre crop 160 → ImageNet mean/std (`preprocessing.json`).
 
-**Outputs:** temperature-calibrated probabilities (T = 0.567, fitted on val) and an abstain flag
-(Mahalanobis distance on penultimate features vs. class means from the training set; threshold keeps 95% of val images).
+**Outputs:** temperature-scaled probabilities (T = 0.567, fitted on val) and an abstain flag
+(negative squared Mahalanobis distance of the penultimate features to the nearest training class mean; abstains below a
+threshold that keeps 95% of val images).
 
-**Headline results (official test, measured once):** accuracy 98.88% [98.63–99.09] vs 91.96% for the original model;
+**Headline results (official test; scored twice on 2026-12-15 with the same confusion matrix):** accuracy 98.88% [98.63–99.09] vs 91.96% for the original model;
 mean accuracy on corrupted images 94.4% vs 68.1%; CIFAR-10 (9 classes) 91.2% vs 33.2%; Caltech OOD AUROC 0.999.
 Details: `evaluation_report.md`.
 
 **Intended use:** classifying photos of the 10 STL-10 categories; research and teaching. Not for safety-critical decisions.
 
 **Known limitations:** possible overlap between STL-10 and the ImageNet pretraining data; ~5% of valid images are
-rejected at the chosen operating point; weaker on upside-down images and heavy occlusion; classes outside the 10 are
-rejected rather than recognised.
+rejected at the chosen operating point; weaker on upside-down images and heavy occlusion; objects outside the 10
+classes are often, but not always, rejected; near-class objects (other animals, vehicles) were not tested.
 
 ## Weight provenance
 - **Initialisation:** torchvision `convnext_tiny` with `ConvNeXt_Tiny_Weights.IMAGENET1K_V1` (ImageNet-1k acc@1 82.52 per the

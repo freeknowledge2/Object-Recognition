@@ -1,8 +1,8 @@
 """Generate MODEL_ZOO.md from the measured result files in this repository.
 
-Every number in the output is read from a JSON / CSV / YAML file that is committed next to it:
+Numbers in the output are read from a JSON / CSV / YAML file that is committed next to it:
 
-* released models: reports/final_test_v2_convnext_t160_oi_v2_s42.json (one-shot official test, v0/v1/v2)
+* released models: reports/final_test_v2_convnext_t160_oi_v2_s42.json (joint official test of v0/v1/v2)
 * baselines:       experiments/<run>/{config.yaml, history.csv, val_report.json} (validation split only)
 
 Usage:  python tools/make_model_zoo.py            # rewrites MODEL_ZOO.md
@@ -54,8 +54,8 @@ def f3(x: float | None) -> str:
 def released_table(ft: dict) -> list[str]:
     rows = [
         "| name | backbone | input | train data | STL-10 top-1 | 95% CI | ECE | corrupted mean | "
-        "CIFAR-10 (9 cls) | Caltech-101 | Imagewoof | Open Images | OOD AUROC | model id | weights |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "CIFAR-10 (9 cls) | Caltech-101 | Imagewoof | Open Images | Open Images, balanced | OOD AUROC | model id | weights |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for key, name, backbone, size, data, link, pkg in RELEASED:
         m = ft["models"][key]
@@ -75,6 +75,7 @@ def released_table(ft: dict) -> list[str]:
             f"{f3(t['ece'])} | {pct(m['robustness_test']['_mean_corrupted_acc'])} | "
             f"{pct(m['cifar10_9class']['accuracy'])} | {pct(m['caltech_inclass']['accuracy'])} | "
             f"{pct(m['imagewoof_dog']['accuracy'])} | {pct(m['openimages_test']['accuracy'])} | "
+            f"{pct(m['openimages_test']['balanced_accuracy'])} | "
             f"{f3(auroc)} | {mid} | {link} |"
         )
     return rows
@@ -132,9 +133,9 @@ def baseline_rows() -> list[str]:
         rep = d / "val_report.json"
         if not rep.exists():
             continue
-        r = json.loads(rep.read_text())
-        c = yaml.safe_load((d / "config.yaml").read_text())
-        hist = list(csv.DictReader((d / "history.csv").open()))
+        r = json.loads(rep.read_text(encoding="utf-8"))
+        c = yaml.safe_load((d / "config.yaml").read_text(encoding="utf-8"))
+        hist = list(csv.DictReader((d / "history.csv").read_text(encoding="utf-8").splitlines()))
         train_min = sum(float(h["epoch_s"]) for h in hist) / 60
         mem_gb = max(float(h["max_mem_MB"]) for h in hist) / 1024
         model = c.get("model", {})
@@ -164,7 +165,8 @@ def baseline_rows() -> list[str]:
 
 
 def render() -> str:
-    ft = json.loads(FINAL_TEST.read_text())
+    ft = json.loads(FINAL_TEST.read_text(encoding="utf-8"))
+    source = FINAL_TEST.relative_to(ROOT).as_posix()
     v2 = ft["manifest"]
     lines = [
         "# Model Zoo and Baselines",
@@ -173,8 +175,8 @@ def render() -> str:
         "",
         "## Introduction",
         "",
-        "This file documents the STL-10 classifiers trained in this repository: the released models, scored once on the",
-        "sealed official test set, and every baseline run used to choose them, scored on the validation split only.",
+        "This file documents the STL-10 classifiers trained in this repository: the released models, scored on the",
+        "official test set, and every baseline run used to choose them, scored on the validation split only.",
         "",
         "## Common settings",
         "",
@@ -182,9 +184,9 @@ def render() -> str:
         " (airplane, bird, car, cat, deer, dog, horse, monkey, ship, truck).",
         "* Data split: the 5,000 labelled STL-10 images are split once into 4,500 train / 500 val"
         " ([`datasets/splits/stl10_trainval_v1.json`](datasets/splits/stl10_trainval_v1.json)), group-aware so that"
-        " near-duplicates stay on one side. The 8,000 official test images are opened once per frozen model by"
-        " [`evaluation/final_test.py`](evaluation/final_test.py)"
-        " ([access log](reports/test_access_log.jsonl)).",
+        " near-duplicates stay on one side. The 8,000 official test images are read only by the"
+        " final-test scripts, after a model is frozen. v1 was scored twice: alone, and again in the joint run with v0 and v2"
+        " ([access log](reports/test_access_log.jsonl)); both runs gave the same confusion matrix.",
         "* Backbones are initialised from torchvision ImageNet-1k weights unless marked *scratch*.",
         "* Hardware: Kaggle, 2× NVIDIA T4, PyTorch DDP, AMP fp16, 64 images per GPU. Library versions per batch:"
         " `experiments/kaggle_versions_exp_*.txt`.",
@@ -203,16 +205,17 @@ def render() -> str:
         "## Released models",
         "",
         "Official STL-10 test set (8,000 images) and four external sets, mapped to the STL-10 classes. All numbers are",
-        f"from one run of the same code on the same images: [`{FINAL_TEST.relative_to(ROOT)}`]"
-        f"({FINAL_TEST.relative_to(ROOT)}).",
+        f"from one run of the same code on the same images: [`{source}`]({source}).",
+        "Columns show plain accuracy (share of all images) unless the header says *balanced* (mean recall over classes).",
         "",
         *released_table(ft),
         "",
         "* v0 is the original checkpoint. It was selected on the test set by its author, so its test score is",
         "  optimistic by construction. It has no temperature scaling and no abstention threshold.",
-        f"* v1 and v2 use temperature scaling (v2: T = {v2['temperature']:.3f}) and abstain above a Mahalanobis"
-        " threshold set for 95% coverage of validation images.",
-        "* External sets: CIFAR-10 test without `monkey` (9,000 images, upscaled from 32 px), Caltech-101 images of"
+        f"* v1 and v2 use temperature scaling (v2: T = {v2['temperature']:.3f}) and abstain when the OOD score is below"
+        " a threshold set for 95% coverage of validation images. The score is the negative squared Mahalanobis distance to the"
+        " nearest class mean, so higher means more typical.",
+        "* External sets: CIFAR-10 test without `frog`, which STL-10 does not have (9,000 images, upscaled from 32 px), Caltech-101 images of"
         " STL-10 classes (1,528), Imagewoof dog breeds as `dog` (3,929), Open Images test crops after deduplication"
         " against STL-10 (4,529).",
         "* ConvNeXt-T @160: 27.8 M parameters, 6.9 ms at batch 1 and 52 ms at batch 64 on one T4 (fp16).",
@@ -226,6 +229,9 @@ def render() -> str:
         *robustness_table(ft),
         "",
         "### Out-of-distribution detection",
+        "",
+        "*ID coverage*: share of the 8,000 test images answered. *Selective acc.*: accuracy among the answered images only.",
+        "*OOD accepted*: share of the OOD images answered instead of rejected (1,400 Caltech-101, 300 synthetic).",
         "",
         *ood_table(ft),
         "",
@@ -255,12 +261,12 @@ def main() -> int:
     args = ap.parse_args()
     text = render()
     if args.check:
-        if not OUT.exists() or OUT.read_text() != text:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("MODEL_ZOO.md is out of date: run python tools/make_model_zoo.py", file=sys.stderr)
             return 1
         return 0
-    OUT.write_text(text)
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    OUT.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {OUT.relative_to(ROOT).as_posix()}")
     return 0
 
 

@@ -4,13 +4,13 @@
 
 ## Introduction
 
-This file documents the STL-10 classifiers trained in this repository: the released models, scored once on the
-sealed official test set, and every baseline run used to choose them, scored on the validation split only.
+This file documents the STL-10 classifiers trained in this repository: the released models, scored on the
+official test set, and every baseline run used to choose them, scored on the validation split only.
 
 ## Common settings
 
 * Task: 10-class image classification on [STL-10](https://ai.stanford.edu/~acoates/stl10/) (airplane, bird, car, cat, deer, dog, horse, monkey, ship, truck).
-* Data split: the 5,000 labelled STL-10 images are split once into 4,500 train / 500 val ([`datasets/splits/stl10_trainval_v1.json`](datasets/splits/stl10_trainval_v1.json)), group-aware so that near-duplicates stay on one side. The 8,000 official test images are opened once per frozen model by [`evaluation/final_test.py`](evaluation/final_test.py) ([access log](reports/test_access_log.jsonl)).
+* Data split: the 5,000 labelled STL-10 images are split once into 4,500 train / 500 val ([`datasets/splits/stl10_trainval_v1.json`](datasets/splits/stl10_trainval_v1.json)), group-aware so that near-duplicates stay on one side. The 8,000 official test images are read only by the final-test scripts, after a model is frozen. v1 was scored twice: alone, and again in the joint run with v0 and v2 ([access log](reports/test_access_log.jsonl)); both runs gave the same confusion matrix.
 * Backbones are initialised from torchvision ImageNet-1k weights unless marked *scratch*.
 * Hardware: Kaggle, 2× NVIDIA T4, PyTorch DDP, AMP fp16, 64 images per GPU. Library versions per batch: `experiments/kaggle_versions_exp_*.txt`.
 * Training time is the sum of training-epoch wall times until early stopping (validation not included). Train memory is peak `torch.cuda.max_memory_allocated` on one GPU.
@@ -24,17 +24,18 @@ sealed official test set, and every baseline run used to choose them, scored on 
 
 Official STL-10 test set (8,000 images) and four external sets, mapped to the STL-10 classes. All numbers are
 from one run of the same code on the same images: [`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](reports/final_test_v2_convnext_t160_oi_v2_s42.json).
+Columns show plain accuracy (share of all images) unless the header says *balanced* (mean recall over classes).
 
-| name | backbone | input | train data | STL-10 top-1 | 95% CI | ECE | corrupted mean | CIFAR-10 (9 cls) | Caltech-101 | Imagewoof | Open Images | OOD AUROC | model id | weights |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v0 | R-50 + MLP head | 96 | STL-10 train (5k) | 91.96 | 91.4–92.6 | 0.063 | 68.1 | 33.2 | 82.3 | 63.9 | 78.5 | — | `baseline_original` | [LFS](best_model_STL10.pt) |
-| [v1](release/convnext_t160_v1/model_card.md) | ConvNeXt-T | 160 | STL-10 train (4.5k) | 98.88 | 98.6–99.1 | 0.005 | 94.4 | 91.2 | 96.6 | 95.7 | 91.4 | 0.999 | `convnext_t160_degr_mixup_re_s42_v1` | [HF](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
-| [**v2**](release/convnext_t160_v2/model_card.md) | ConvNeXt-T | 160 | STL-10 (4.5k) + Open Images (83.5k) | 98.95 | 98.7–99.2 | 0.004 | 94.7 | 95.7 | 99.0 | 97.4 | 98.2 | 0.999 | `convnext_t160_oi_v2_s42` | [LFS](release/convnext_t160_v2/best_model.pt) |
+| name | backbone | input | train data | STL-10 top-1 | 95% CI | ECE | corrupted mean | CIFAR-10 (9 cls) | Caltech-101 | Imagewoof | Open Images | Open Images, balanced | OOD AUROC | model id | weights |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v0 | R-50 + MLP head | 96 | STL-10 train (5k) | 91.96 | 91.4–92.6 | 0.063 | 68.1 | 33.2 | 82.3 | 63.9 | 78.5 | 78.9 | — | `baseline_original` | [LFS](best_model_STL10.pt) |
+| [v1](release/convnext_t160_v1/model_card.md) | ConvNeXt-T | 160 | STL-10 train (4.5k) | 98.88 | 98.6–99.1 | 0.005 | 94.4 | 91.2 | 96.6 | 95.7 | 91.4 | 91.6 | 0.999 | `convnext_t160_degr_mixup_re_s42_v1` | [HF](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
+| [**v2**](release/convnext_t160_v2/model_card.md) | ConvNeXt-T | 160 | STL-10 (4.5k) + Open Images (83.5k) | 98.95 | 98.7–99.2 | 0.004 | 94.7 | 95.7 | 99.0 | 97.4 | 98.2 | 98.2 | 0.999 | `convnext_t160_oi_v2_s42` | [LFS](release/convnext_t160_v2/best_model.pt) |
 
 * v0 is the original checkpoint. It was selected on the test set by its author, so its test score is
   optimistic by construction. It has no temperature scaling and no abstention threshold.
-* v1 and v2 use temperature scaling (v2: T = 0.664) and abstain above a Mahalanobis threshold set for 95% coverage of validation images.
-* External sets: CIFAR-10 test without `monkey` (9,000 images, upscaled from 32 px), Caltech-101 images of STL-10 classes (1,528), Imagewoof dog breeds as `dog` (3,929), Open Images test crops after deduplication against STL-10 (4,529).
+* v1 and v2 use temperature scaling (v2: T = 0.664) and abstain when the OOD score is below a threshold set for 95% coverage of validation images. The score is the negative squared Mahalanobis distance to the nearest class mean, so higher means more typical.
+* External sets: CIFAR-10 test without `frog`, which STL-10 does not have (9,000 images, upscaled from 32 px), Caltech-101 images of STL-10 classes (1,528), Imagewoof dog breeds as `dog` (3,929), Open Images test crops after deduplication against STL-10 (4,529).
 * ConvNeXt-T @160: 27.8 M parameters, 6.9 ms at batch 1 and 52 ms at batch 64 on one T4 (fp16).
 
 ### Per-class F1 on the STL-10 test set
@@ -54,6 +55,9 @@ from one run of the same code on the same images: [`reports/final_test_v2_convne
 | **v2** | 95.5 | 94.8 | 91.6 | 94.5 | 98.5 | 90.5 | 94.7 |
 
 ### Out-of-distribution detection
+
+*ID coverage*: share of the 8,000 test images answered. *Selective acc.*: accuracy among the answered images only.
+*OOD accepted*: share of the OOD images answered instead of rejected (1,400 Caltech-101, 300 synthetic).
 
 | name | OOD set | MSP AUROC / FPR95 | energy AUROC / FPR95 | Mahalanobis AUROC / FPR95 | ID coverage @ frozen thr. | selective acc. | OOD accepted |
 |---|---|---|---|---|---|---|---|

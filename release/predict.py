@@ -2,8 +2,9 @@
 
   python -m release.predict --model-dir <release dir> image1.jpg [image2.png ...] [--json]
 
-For every image prints the predicted class, its temperature-calibrated probability, and whether the model abstains
-(Mahalanobis distance on penultimate features above the threshold frozen on validation data → "unknown").
+For every image prints the predicted class, its temperature-scaled probability, and whether the model abstains
+("unknown": the OOD score, i.e. the negative squared Mahalanobis distance of the penultimate features to the nearest
+class mean, is below the threshold frozen on validation data).
 """
 from __future__ import annotations
 import argparse, json

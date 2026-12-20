@@ -7,19 +7,31 @@ Date: 2026-12-15. Branch: `experiment/v2-openimages`. Frozen model: `convnext_t1
 ([manifest](../frozen/convnext_t160_oi_v2_s42.json)). Raw results:
 [`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](../final_test_v2_convnext_t160_oi_v2_s42.json).
 
+> **Update 2026-12-19.** Text corrections; the measured results are unchanged.
+>
+> - The v2 weights have been public since 2026-12-18: `release/convnext_t160_v2/best_model.pt` on `main`, Git LFS, 111,379,527 bytes,
+>   SHA-256 `90b354d4…`. On 2026-12-15 they were not published.
+> - The first version called v1 and v2 "tied" because their confidence intervals overlap. Overlap does not show equivalence, so
+>   the sentence was replaced.
+> - The aborted first test run is not in the access log. The script writes its first entry only after it has loaded the models; the
+>   commit message of `ee50518` is the only record of that run.
+> - For v1 the joint run below was the second scoring on the same test set. The first was on the same day at 02:45 UTC.
+
 ## Verdict
 
-v2 is better than v1, but not on the number v1 was built for. On the official STL-10 test the two are tied
-(98.95% vs 98.88%; the confidence intervals overlap, 84 vs 90 errors out of 8000). The gain shows up on images that do
-not come from STL-10: +4.5 pp on CIFAR-10, +2.4 pp on Caltech-101, +1.7 pp on Imagewoof and +6.6 pp on held-out
-Open Images crops. Robustness to corruptions is unchanged within noise (94.7% vs 94.4%). One metric got worse:
+v2 makes 84 errors on the 8,000 official STL-10 test images and v1 makes 90 (98.95% vs 98.88%, a difference of 0.075 pp). This
+test does not settle which is better there: per-image predictions were not stored, so the two models cannot be compared
+in pairs. From the per-class error counts, between 34 and 174 images were classified correctly by only one of the two, and the exact
+McNemar p-value lies between 0.39 and 0.70 whichever images they were. That is not evidence that the models are equivalent.
+The gain shows up on images that do not come from STL-10: +4.5 pp on CIFAR-10, +2.4 pp on Caltech-101, +1.7 pp on Imagewoof and +6.6 pp on held-out
+Open Images crops. Mean accuracy under corruptions is 94.7% vs 94.4%; one training run per model does not show whether that gap is more than
+training noise. One metric got worse:
 softmax-confidence OOD detection on Caltech (AUROC 0.983 vs 0.995). The OOD score the release actually uses
 (Mahalanobis) is unchanged (0.9994 vs 0.9991).
 
 The training ran without failures. Two things went wrong and were fixed before they could affect results: Kaggle
 rejected the first kernel because the embedded code bundle was too large (7 MB), and the first final-test run stopped on
-a missing directory before it read any test data. Both are visible in the commit history and in
-[`reports/test_access_log.jsonl`](../test_access_log.jsonl).
+a missing directory before it read any test data, according to the commit message of `ee50518`.
 
 ## Dataset
 
@@ -87,8 +99,9 @@ test kernel).
 | OOD Caltech OOD_TEST AUROC, MSP | 0.6946 | 0.9951 | 0.9828 |
 | OOD Caltech OOD_TEST AUROC, Mahalanobis | n/a | 0.9991 | 0.9994 |
 The Open Images test favours v2, because v2 trained on other images from the same collection. Read it as "v2 learned
-what it was given", not as an independent benchmark. CIFAR-10, Caltech-101 and Imagewoof are independent of all three
-training sets and are the fairer evidence of better generalisation.
+what it was given", not as an independent benchmark. CIFAR-10, Caltech-101 and Imagewoof were not used to
+train any of the three models and are the fairer evidence. They are not independent of the pretraining: Imagewoof is a subset of
+ImageNet, which all three backbones were trained on.
 
 Robustness by corruption group (STL-10 test):
 
@@ -108,15 +121,19 @@ Abstention at the frozen threshold: v2 keeps 95.8% of STL-10 test images (select
 - **Truck on Open Images:** v1 recalled 48.5% and called 229 of 447 trucks "car"; v2 recalls 88.1% (51 still go to car).
   Likely cause: Open Images "Truck" includes many pickups, which are rare in STL-10.
 - **Ship on Open Images:** 77.9% → 99.6%. Likely cause: small boats and canoes are rare in STL-10.
-- **STL-10 test:** per-class recall moved by less than 1.5 pp in either direction; dog and horse are slightly lower than v1
-  (98.5% vs 98.9%, 98.8% vs 99.2%), within the noise of 800 images per class.
+- **STL-10 test:** per-class recall moved by less than 1.5 pp in either direction; truck (98.6% vs 99.2%), horse (98.8% vs
+  99.2%), dog (98.5% vs 98.9%) and monkey (99.6% vs 99.9%) are slightly lower than v1: 2 to 5 images out of 800 each.
 
 ## Limitations
 
-- The STL-10 test is saturated (v1 and v2 both make fewer than 100 errors in 8,000), so it can no longer separate models.
+- The STL-10 test is close to saturation (v1 and v2 both make fewer than 100 errors in 8,000), so it separates them poorly.
 - All models start from ImageNet-1k weights, and STL-10 itself comes from ImageNet; overlap between pretraining data and
   STL-10 test images cannot be excluded for any of the three models.
+- The leakage check did not compare the Open Images training crops with the 500 STL-10 **validation** images. Copies there would
+  make v2's validation accuracy, temperature and abstention threshold look better than they are. (Added 2026-12-19.)
+- 22 STL-10 test images are near-duplicates of labelled STL-10 images, more than the 6-error gap between v1 and v2.
+  (Added 2026-12-19, from [`dataset_report.json`](../dataset_report.json).)
 - Softmax confidence is a slightly weaker OOD signal than in v1; use the Mahalanobis `abstain` flag, as the release does.
-- The v2 weights are not published. They are in the private Kaggle dataset `johnberret/or-v2-frozen` and in the project
+- (Status on 2026-12-15, outdated, see the update above.) The v2 weights are not published. They are in the private Kaggle dataset `johnberret/or-v2-frozen` and in the project
   files; publishing needs the maintainer's decision (licence: Open Images images are CC BY 2.0 with per-image attribution,
   ImageNet terms still apply to the backbone).

@@ -38,17 +38,26 @@ Calling it with a list of PIL images returns one dict per image:
 | Key | Type | Meaning |
 |---|---|---|
 | `class` | `str` | most likely class |
-| `probability` | `float` | temperature-calibrated probability of `class` (T = 0.567) |
-| `probs` | `dict[str, float]` | calibrated probabilities of all ten classes (sum to 1) |
-| `ood_score` | `float` | negative minimum Mahalanobis distance of the penultimate features to the class means (higher = more typical) |
-| `abstain` | `bool` | `True` when `ood_score` is below the frozen threshold: treat the image as "unknown" |
+| `probability` | `float` | temperature-scaled probability of `class` (`temperature` in `model_config.yaml`: v1 0.567, v2 0.664) |
+| `probs` | `dict[str, float]` | temperature-scaled probabilities of all ten classes (sum to 1) |
+| `ood_score` | `float` | negative squared Mahalanobis distance of the penultimate features to the nearest class mean (higher = more typical) |
+| `abstain` | `bool` | `True` when `ood_score` is strictly below the frozen threshold: treat the image as "unknown" |
 
 Preprocessing is applied inside: RGB conversion, resize of the shorter side to 160 (bicubic), centre crop 160,
 ImageNet mean/std ([`preprocessing.json`](../release/convnext_t160_v1/preprocessing.json)). Results are deterministic
 for the same input.
 
-At the frozen threshold about 95% of genuine STL-10 images are answered (accuracy 99.55% on those) and almost all
-unrelated images are rejected. To use another operating point, choose a new threshold on validation data, not on test data.
+At the frozen threshold, on the official test sets:
+
+| | v1 | v2 |
+|---|---|---|
+| STL-10 images answered (coverage) | 7,633 / 8,000 (95.4%) | 7,665 / 8,000 (95.8%) |
+| accuracy among the answered images (selective accuracy) | 7,599 / 7,633 (99.55%) | 7,630 / 7,665 (99.54%) |
+| accuracy over all 8,000 images, without abstaining | 98.88% | 98.95% |
+| Caltech-101 images of unrelated categories accepted | 0 / 1,400 | 1 / 1,400 |
+| noise and solid-colour images accepted | 2 / 300 | 0 / 300 |
+
+Other unknown objects can be accepted more often: categories close to the ten classes were excluded from this test. To use another operating point, choose a new threshold on validation data, not on test data.
 
 `Predictor` does not check the SHA-256 of `best_model.pt`. Compare it yourself with `weights_sha256` in
 `model_config.yaml`:

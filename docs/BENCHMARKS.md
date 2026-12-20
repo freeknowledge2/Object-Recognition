@@ -16,9 +16,9 @@ Confidence intervals are 95% bootstrap intervals.
 - **Data:** the 5000 labelled STL-10 images are split once into 4500 train / 500 validation
   ([`datasets/splits/stl10_trainval_v1.json`](../datasets/splits/stl10_trainval_v1.json), group-aware so near-duplicates
   stay on one side). All model choices were made on the validation split, Caltech-101 OOD_VAL and synthetic images.
-- **Test:** the 8000 official test images were opened once for v1, after the recipe, checkpoint, temperature and
-  abstention threshold had been frozen in [`reports/frozen/`](../reports/frozen/). The access log is
-  [`reports/test_access_log.jsonl`](../reports/test_access_log.jsonl).
+- **Test:** v1 was scored on the 8000 official test images after the recipe, checkpoint, temperature and
+  abstention threshold had been frozen in [`reports/frozen/`](../reports/frozen/). It was scored again, unchanged, in the joint
+  v0/v1/v2 run on the same day ([`reports/test_access_log.jsonl`](../reports/test_access_log.jsonl)); the confusion matrices are identical.
 - **v0 caveat:** the original checkpoint was selected on the test set by its author (no validation split existed), so
   its test number is optimistic by construction.
 
@@ -70,7 +70,7 @@ Remaining v1 weak spots: vertical flip 82%, 50% occlusion 88%, JPEG quality 10 8
 
 | Set | v1 | v0 |
 |---|---|---|
-| CIFAR-10, 9 classes (no "monkey"), 9000 images upscaled from 32 px | **91.2%** [90.6–91.8] | 33.2% [32.2–34.1] |
+| CIFAR-10, 9 classes (without `frog`), 9000 images upscaled from 32 px | **91.2%** [90.6–91.8] | 33.2% [32.2–34.1] |
 | Caltech-101 images of STL-10 classes, 1528 | **96.6%** [95.7–97.4] | 82.3% [80.3–84.2] |
 | Imagewoof dog breeds → "dog", 3929 | **95.7%** [95.0–96.4] | 63.9% [62.5–65.4] |
 

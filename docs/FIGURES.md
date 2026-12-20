@@ -2,7 +2,7 @@
 
 Original model (v0), release model (v1) and v2. Every chart is drawn by
 [`reports/figures/make_comparison_figures.py`](../reports/figures/make_comparison_figures.py) from the measured result files
-listed in the [README](../README.md#models); nothing is re-measured or estimated, and the sealed test set is not read again. Each chart
+listed in the [README](../README.md#model-zoo-and-baselines); nothing is re-measured and no test image is read. Each chart
 exists in a light and a dark version and follows your GitHub theme. Regenerate with
 `python reports/figures/make_comparison_figures.py` (needs `matplotlib`).
 

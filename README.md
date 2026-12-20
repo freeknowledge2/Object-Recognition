@@ -5,16 +5,17 @@
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)
 [![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)
 
-**[Try it in your browser](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)**: upload a photo and get calibrated probabilities, or "unknown" if it is none of the ten classes.
+**[Try it in your browser](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)**: upload a photo and get class probabilities, or "unknown" if it looks unlike the ten classes.
 
-Image classifiers for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes, with temperature-calibrated
+Image classifiers for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes, with temperature-scaled
 probabilities and Mahalanobis out-of-distribution abstention. The repository contains the training and evaluation
 pipeline, the released models and the measured results of every experiment.
 
 ### What's new
 
-* **v2**: ConvNeXt-T @160 trained on STL-10 plus 83,549 Open Images V7 crops. Same STL-10 test accuracy as v1,
-  better on photos from other sources (CIFAR-10 95.7%, Caltech-101 99.0%, Open Images 98.2%). Weights in
+* **v2**: ConvNeXt-T @160 trained on STL-10 plus 83,549 Open Images V7 crops. Six fewer errors than v1 on the 8,000
+  STL-10 test images (84 vs 90), and higher accuracy on photos from other sources (CIFAR-10 95.7% vs 91.2%, Caltech-101
+  99.0% vs 96.6%, Open Images 98.2% vs 91.4%). Weights in
   [`release/convnext_t160_v2/`](release/convnext_t160_v2/) (Git LFS).
 * All released models and 31 baseline runs with benchmarks: [`MODEL_ZOO.md`](MODEL_ZOO.md).
 * The calibration and abstention recipe is also available as a small standalone library, NumPy only and not tied to
@@ -58,8 +59,10 @@ out = model([Image.open("photo.jpg")])[0]
 out["class"], out["probability"], out["abstain"]
 ```
 
-`probability` is temperature-calibrated. `abstain=True` means the Mahalanobis score is above the frozen threshold
-(95% coverage of in-distribution validation images), so the input should be treated as none of the ten classes.
+`probability` is temperature-scaled. `ood_score` is the negative squared Mahalanobis distance to the nearest class mean, so
+higher means more typical. `abstain=True` means the score is below the frozen threshold, which was set to accept 95% of the
+validation images. Treat such an input as unknown. About 4% of genuine STL-10 test images are rejected too, and an image
+of something else can still be accepted.
 API reference: [`docs/API.md`](docs/API.md).
 
 Training and evaluation (details in [`docs/TRAINING.md`](docs/TRAINING.md)):
@@ -68,13 +71,13 @@ Training and evaluation (details in [`docs/TRAINING.md`](docs/TRAINING.md)):
 python -m datasets.quality --data $STL                                    # data QC + frozen split
 python -m training.train_ddp --config configs/convnext_degrade.yaml --data $STL --out experiments/<run>
 python -m training.validate --run experiments/<run> --data $STL --ext $EXT
-python -m evaluation.final_test --manifest reports/frozen/<id>.json --data $STL --ext $EXT   # sealed, once per model
+python -m evaluation.final_test --manifest reports/frozen/<id>.json --data $STL --ext $EXT   # once per frozen manifest
 pytest -q tests
 ```
 
 ## Model Zoo and Baselines
 
-STL-10 official test set (8,000 images), top-1 accuracy unless noted. Inference: one T4, fp16.
+STL-10 official test set (8,000 images), plain top-1 accuracy over all images unless noted. Inference: one T4, fp16.
 Full tables (per class, robustness by corruption, OOD metrics, all baselines with training cost): [`MODEL_ZOO.md`](MODEL_ZOO.md).
 
 | name | backbone | input | params | inference bs1 | STL-10 | corrupted mean | CIFAR-10 (9 cls) | Caltech-101 | Open Images | OOD AUROC | weights |
@@ -83,9 +86,12 @@ Full tables (per class, robustness by corruption, OOD metrics, all baselines wit
 | [v1](release/convnext_t160_v1/model_card.md) | ConvNeXt-T | 160 | 27.8 M | 6.9 ms | 98.88 | 94.4 | 91.2 | 96.6 | 91.4 | 0.999 | [HF](https://huggingface.co/jd73ydjia/stl10-convnext-tiny-160) |
 | [**v2**](release/convnext_t160_v2/model_card.md) | ConvNeXt-T | 160 | 27.8 M | 6.9 ms | **98.95** | **94.7** | **95.7** | **99.0** | **98.2** | 0.999 | [LFS](release/convnext_t160_v2/best_model.pt) |
 
-All three were scored once by the same code on the same images
+All three were scored in one joint run of the same code on the same images
 ([`reports/final_test_v2_convnext_t160_oi_v2_s42.json`](reports/final_test_v2_convnext_t160_oi_v2_s42.json)).
-On STL-10, v1 and v2 are within each other's 95% confidence interval. v0 was selected on the test set by its author,
+v1 had already been scored once on its own ([access log](reports/test_access_log.jsonl)). On STL-10, v2 makes 84 errors and
+v1 makes 90, a difference of 0.075 percentage points. Per-image predictions were not stored, so there is no paired test; the
+data show neither a difference nor equivalence. Open Images is plain accuracy; balanced accuracy is 78.9 / 91.6 / 98.2.
+v0 was selected on the test set by its author,
 so its score is optimistic. OOD AUROC: Mahalanobis score, Caltech-101 categories never used for model selection.
 
 <details>
@@ -120,10 +126,14 @@ including the test-leakage check: [`reports/v2/V2_REPORT.md`](reports/v2/V2_REPO
 ## Limitations
 
 * STL-10 is drawn from ImageNet and the backbones are ImageNet-pretrained, so absolute accuracy may be optimistic.
+* 22 STL-10 test images are near-duplicates of labelled STL-10 images (cosine similarity of at least 0.97,
+  [`reports/dataset_report.json`](reports/dataset_report.json)). They stay in the official test set and affect all models.
 * Open Images contains copies of some STL-10 test photos. They were removed from v2's training data; heavily
   re-cropped copies cannot be ruled out.
 * v2 weak spots: vertical flip (83%), 50% occlusion (87%), JPEG quality 10 (90%).
-* Objects outside the ten classes are rejected, not recognised.
+* Rejection is not reliable for every unknown object. It was tested on 1,400 images from 19 Caltech-101 categories (v2 accepted 1,
+  v1 none) and 300 noise or solid-colour images (v2 none, v1 2). Similar-looking objects, such as other animals or vehicles,
+  were left out of that test.
 
 ## License
 
