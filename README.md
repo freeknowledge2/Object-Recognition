@@ -7,6 +7,10 @@
 
 **[Try it in your browser](https://huggingface.co/spaces/jd73ydjia/stl10-object-recognition)**: upload a photo and get class probabilities, or "unknown" if it looks unlike the ten classes.
 
+![A cat is classified as cat; a cup of coffee and a rocket are answered with unknown](docs/img/demo.gif)
+
+Output of the released v2 model on three example images from [scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html).
+
 Image classifiers for the ten [STL-10](https://ai.stanford.edu/~acoates/stl10/) classes, with temperature-scaled
 probabilities and Mahalanobis out-of-distribution abstention. The repository contains the training and evaluation
 pipeline, the released models and the measured results of every experiment.
@@ -121,7 +125,7 @@ tools/        MODEL_ZOO.md generator        tests/        pytest suite
 Protocol and experiment registry: [`EXPERIMENTS.md`](EXPERIMENTS.md). Detailed v0/v1 comparison:
 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). Charts: [`docs/FIGURES.md`](docs/FIGURES.md). How v2 was built,
 including the test-leakage check: [`reports/v2/V2_REPORT.md`](reports/v2/V2_REPORT.md). Full layout:
-[`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
+[`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
 
 ## Limitations
 

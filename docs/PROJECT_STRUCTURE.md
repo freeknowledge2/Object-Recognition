@@ -8,8 +8,6 @@ Object-Recognition/
 ├── CHANGELOG.md                  release history
 ├── CONTRIBUTING.md               how to contribute
 ├── SECURITY.md                   how to report security issues
-├── PROJECT_STATUS.md             current status and open decisions
-├── GIT_SETUP.md                  Git and Git LFS notes for this repository
 ├── LICENSE                       MIT (code only; see README for the weights)
 ├── requirements.txt              dependencies of the original v0 CLI (predict_simple.py)
 ├── requirements-train.txt        dependency ranges for the training pipeline
@@ -63,7 +61,11 @@ Object-Recognition/
 │   ├── TRAINING.md               training and evaluation guide
 │   ├── API.md                    Python API
 │   ├── BENCHMARKS.md             measured results, v0 vs v1 in detail
-│   └── FIGURES.md                comparison charts
+│   ├── FIGURES.md                comparison charts
+│   ├── PROJECT_STATUS.md         current status and open decisions
+│   ├── PROJECT_STRUCTURE.md      this file
+│   ├── GIT_SETUP.md              Git and Git LFS notes for this repository
+│   └── img/demo.gif              example outputs shown in the README
 └── .github/                      issue and pull request templates
 ```
 
